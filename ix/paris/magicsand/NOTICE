@@ -1,0 +1,36 @@
+Magic-Sand port for the sandbox of the 3D house (web/ix/paris/magicsand/)
+=========================================================================
+
+The files in this folder are a JavaScript / WebGL2 port of parts of Magic-Sand,
+https://github.com/thomwolf/Magic-Sand (commit 0d26ba8, 2019-09-13), and are
+distributed under the GNU General Public License version 2 or (at your option)
+any later version, like the original. The full licence text is in LICENSE.
+
+Original copyright notices (kept as required by the GPL):
+  Magic-Sand: Copyright (c) 2016-2017 Thomas Wolf and Rasmus R. Paulsen
+  Shaders, colour map and depth filtering adapted by Magic-Sand from the
+  Augmented Reality Sandbox (SARndbox): Copyright (c) 1999-2015 Oliver Kreylos
+
+Ported files (original -> port):
+  bin/data/shaders/shadersGL3/heightMapShader.vert/.frag  -> shaders.js (HEIGHTMAP_VERT/FRAG)
+  bin/data/shaders/shadersGL3/elevationShader.vert/.frag  -> shaders.js (ELEVATION_VERT/FRAG)
+  src/SandSurfaceRenderer/SandSurfaceRenderer.cpp/.h      -> sandsurface.js (setup, ranges, two-pass drawing)
+  src/SandSurfaceRenderer/ColorMap.cpp/.h                 -> sandsurface.js (loadFile, updateColormap)
+  src/KinectProjector/KinectGrabber.cpp (applySpaceFilter, updateGradientField)
+  src/KinectProjector/KinectProjector.cpp (elevationAtKinectCoord, base plane, vertical offset)
+                                                          -> kinect.js (a virtual Kinect fed by the heightfield)
+  src/Games/vehicle.cpp/.h                                -> vehicle.js (Vehicle, Fish, Shark, Rabbit)
+  src/Games/BoidGameController.cpp/.h                     -> boidgame.js (populations, mothers, drawing)
+Data files shipped unchanged:
+  bin/data/colorMaps/HeightColorMap.xml
+  bin/data/settings/sandSurfaceRendererSettings.xml
+
+Changes from the original (summary; details in the comments of each file):
+  - the Kinect depth image is replaced by the live heightfield of the sand mesh
+    (a "virtual Kinect" looking straight down, ideally calibrated projector);
+  - GLSL 1.50 + sampler2DRect -> GLSL ES 3.00 (texelFetch / normalised texture
+    coordinates), openFrameworks FBOs -> three.js render targets;
+  - the boids are drawn with triangles (three.js) instead of ofPolyline/ofPath;
+  - the two-player scoring, splash screen, map game and calibration are not ported.
+
+glue: web/ix/paris.js calls createMagicSand() from magicsand.js (the only hook).

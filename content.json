@@ -1,0 +1,443 @@
+{
+ "_about": "One card per clickable object, shown when it is clicked. Keys are scene node names. 'link' may be null. Objects with \"pick\": true are not ix_ objects in the scene; the viewer makes them clickable because they have a card. 'credits' is the Credits panel.",
+ "cards": {
+  "ix_crt_screen": {
+   "title": "Coding since 10",
+   "text": "I started programming at 10 and spent my teens writing games and software in assembly and C. Type a command, or tap a word on the screen.",
+   "link": null
+  },
+  "ix_calc": {
+   "title": "Worms86",
+   "text": "As a teenager in Brittany I wrote Worms86, a little artillery game for the TI-86 graphing calculator. Over 14,000 people downloaded it. This is the real program, running in an emulator: ENTER picks, the arrows walk and aim, hold ALPHA to fire.",
+   "link": {
+    "label": "ticalc.org: Worms86",
+    "url": "https://www.ticalc.org/archives/files/fileinfo/155/15599.html"
+   }
+  },
+  "ix_piano": {
+   "title": "Piano",
+   "text": "I played the piano in various jazz and rock bands. Tap the keys.",
+   "link": null
+  },
+  "ix_stove": {
+   "title": "Brittany",
+   "text": "This corner is my teenage years between Brittany (a coastal region of France) and the mountains of the French Alps.",
+   "link": null
+  },
+  "rope_coil": {
+   "pick": true,
+   "title": "Climbing",
+   "text": "I used to rock climb a lot. Kalymnos is one of the places I enjoyed climbing in.",
+   "link": null
+  },
+  "ix_scope": {
+   "title": "Physics",
+   "text": "I studied at Ecole Polytechnique, then did a PhD in physics at Sorbonne University, in a lab at ESPCI Paris, defended in 2010. I was admitted to a PhD at MIT, but chose to stay in Paris.",
+   "link": null
+  },
+  "ix_cryostat": {
+   "title": "Superconductors",
+   "text": "My PhD was on Josephson nano-junctions in high-temperature superconductors, as terahertz detectors. \"High temperature\" here means about minus 180°C.",
+   "link": {
+    "label": "My thesis",
+    "url": "https://pastel.hal.science/pastel-00575929v1"
+   }
+  },
+  "ix_patent": {
+   "title": "Patents",
+   "text": "From 2011 to 2017 I was a European patent attorney at a Paris IP firm. In 2015, writing patents for deep-learning startups, I realised their maths was statistical physics in disguise, and I started learning machine learning at night.",
+   "link": null
+  },
+  "ix_laser": {
+   "title": "Laser-plasma accelerators",
+   "text": "In 2006-07 I was an intern at Lawrence Berkeley National Lab, working on laser-plasma accelerators to generate X-rays.",
+   "link": null
+  },
+  "ix_sandbox": {
+   "title": "Magic-Sand",
+   "text": "In 2016 I built Magic-Sand, an open-source augmented-reality sandbox. It is where my official move from law back to computer science started.",
+   "link": {
+    "label": "github.com/thomwolf/Magic-Sand",
+    "url": "https://github.com/thomwolf/Magic-Sand"
+   }
+  },
+  "ix_arm": {
+   "title": "SO-100 arm",
+   "text": "In 2024 we started LeRobot, an open-source library to make robot learning as easy as using a language model. The SO-100 arm is one of its cheap, hackable robots.",
+   "link": {
+    "label": "github.com/huggingface/lerobot",
+    "url": "https://github.com/huggingface/lerobot"
+   }
+  },
+  "ix_reachy": {
+   "title": "Reachy Mini",
+   "text": "In 2025 Hugging Face acquired Pollen Robotics. Reachy Mini is our open-source desktop robot, built to be programmed by anyone.",
+   "link": {
+    "label": "huggingface.co/reachy-mini",
+    "url": "https://huggingface.co/reachy-mini"
+   }
+  },
+  "ix_duck": {
+   "title": "MicroDuck",
+   "text": "MicroDuck is a small bipedal robot designed to bring joy to the house, from the Pollen Robotics team at Hugging Face.",
+   "link": null
+  },
+  "law_books": {
+   "pick": true,
+   "title": "Law",
+   "text": "To become a patent attorney I went back to school for a law degree at Panthéon-Sorbonne.",
+   "link": null
+  },
+  "essay_book": {
+   "pick": true,
+   "title": "AI for science",
+   "text": "My recent short essay addresses the question of whether AI can produce genuinely new science, not just answer known questions. It's called \"The Einstein AI model\".",
+   "link": {
+    "label": "The Einstein AI model",
+    "url": "https://thomwolf.io/blog/scientific-ai.html"
+   }
+  },
+  "ix_hf_neon": {
+   "title": "Hugging Face",
+   "text": "In 2017 I joined Hugging Face as co-founder and Chief Science Officer, and built the science team behind our open-source and open-science work: Transformers, Datasets, Diffusers, Accelerate, DataTrove, smolagents, LeRobot.",
+   "link": {
+    "label": "huggingface.co",
+    "url": "https://huggingface.co"
+   }
+  },
+  "ix_laptop_sf": {
+   "title": "Transformers",
+   "text": "One cold October night in 2018, after a conference in Brussels, I started a small library to use BERT in PyTorch. It became Transformers, and it turned Hugging Face into an open-source company.",
+   "link": {
+    "label": "github.com/huggingface/transformers",
+    "url": "https://github.com/huggingface/transformers"
+   }
+  },
+  "book_nlp": {
+   "pick": true,
+   "title": "The book",
+   "text": "I co-wrote Natural Language Processing with Transformers for O'Reilly with Lewis Tunstall and Leandro von Werra.",
+   "link": {
+    "label": "The book's notebooks on GitHub",
+    "url": "https://github.com/nlp-with-transformers/notebooks"
+   }
+  },
+  "book_playbooks": {
+   "pick": true,
+   "title": "Open playbooks",
+   "text": "I like to give away the recipes, not just the models. With the team we wrote open playbooks on training large models on thousands of GPUs and on building the best web datasets.",
+   "link": {
+    "label": "The Ultra-Scale Playbook",
+    "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook"
+   }
+  },
+  "poster_bigscience": {
+   "pick": true,
+   "title": "BigScience",
+   "text": "In 2021 I started BigScience: a thousand researchers working in the open, like a physics collaboration, to train BLOOM, a 176B-parameter multilingual model.",
+   "link": {
+    "label": "BLOOM",
+    "url": "https://huggingface.co/blog/bloom"
+   }
+  },
+  "frame_award": {
+   "pick": true,
+   "title": "Best Demo Paper",
+   "text": "Two of our libraries, Transformers and Datasets, won the Best Demo Paper award at EMNLP in 2020 and 2021.",
+   "link": {
+    "label": "The Transformers paper",
+    "url": "https://aclanthology.org/2020.emnlp-demos.6"
+   }
+  },
+  "paper_stack": {
+   "pick": true,
+   "title": "Papers",
+   "text": "Some of my papers: DistilBERT, a smaller and faster BERT, and TransferTransfo, which won the ConvAI2 dialogue challenge at NeurIPS 2018.",
+   "link": {
+    "label": "DistilBERT on arXiv",
+    "url": "https://arxiv.org/abs/1910.01108"
+   }
+  }
+ },
+ "credits": [
+  "Reachy Mini and MicroDuck 3D models: Pollen Robotics, CC BY-NC-SA 4.0 (split into moving parts, partly simplified, eyes remodelled, re-textured here).",
+  "SO-100 arm 3D model: TheRobotStudio, Apache-2.0 (posed, split into links, recoloured and textured here).",
+  "Some models and textures: Poly Haven, CC0.",
+  "Piano score: Minuet in G (BWV Anh. 114), public domain.",
+  "Patent drawing: T. A. Edison, Electric-Lamp, US 223,898 (1880), public domain.",
+  "Armchair 3D model: EugenPorohnya, CC BY 4.0 (adapted here).",
+  "Sandbox rendering and games: Magic-Sand (GPL-2.0), github.com/thomwolf/Magic-Sand",
+  "Worms86 (TI-86): Asso and Thot. Runs here in a small TI-86 emulator (no TI ROM) on the Z80.js core by Molly Howell, MIT.",
+  "Tektronix RM565 Oscilloscope 3D model: Thusko, CC BY 4.0 (adapted here: front panel kept, new case).",
+  "Moka Pot 3D model: august_and_the_sun, CC BY 4.0 (adapted here).",
+  "MacBook Pro 13 inch 2020 3D model: timblewee, CC BY 4.0 (adapted here).",
+  "Old vintage desk lamp 3D model: Jeff Meunier, CC BY 4.0 (adapted here).",
+  "TI-84 Calculator 3D model: Ethan Mulwee, CC BY 4.0 (adapted here).",
+  "IBM Model M Keyboard 3D model: timblewee, CC BY 4.0 (adapted here).",
+  "Wood Stove 3D model: draakon_4d, CC BY 4.0 (adapted here).",
+  "MacBook Pro M3 16 inch 2024 3D model: jackbaeten, CC BY 4.0 (adapted here).",
+  "Pothos Potted Plant 3D model: AllQuad, CC BY 4.0 (adapted here).",
+  "Calathea Rufibarba 3D model: max_forsberg, CC BY 4.0 (adapted here).",
+  "Hugging Face logo: Hugging Face brand assets (traced as a neon sign here).",
+  "Terminal font on the Brittany computer: glyphs from Terminus Font, SIL Open Font License 1.1.",
+  "Piano samples: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (16 notes, trimmed, mono, re-encoded here)."
+ ],
+ "brittany": {
+  "_about": "v1h, Brittany corner. photos: prints in the rucksack (web/media/brittany/photos/, jpg or png, any size; ~1600 px on the long side is plenty), shown in this order, caption optional. The three placeholder_N.jpg are stand-ins until the owner's photos arrive: replace the list. music: recordings for the piano's player (web/media/brittany/music/, mp3 or m4a), shown in this order; the player stays hidden while the list is empty.",
+  "photos": [
+   {
+    "file": "climbing_1.jpg",
+    "caption": ""
+   },
+   {
+    "file": "climbing_2.jpg",
+    "caption": ""
+   },
+   {
+    "file": "ridge.jpg",
+    "caption": ""
+   },
+   {
+    "file": "boat.jpg",
+    "caption": ""
+   }
+  ],
+  "music": [],
+  "crt_fs": {
+   "_about": "v1k: the read-only files of the Brittany PC's Linux shell (ix/brittany/crt.js), in /home/thom (shown as ~). Keys are lowercase file or folder names; a string is a text file, an object a folder. ~/code (the programs and their sources) is added by the code. Only facts already on the cards.",
+   "readme.txt": "This is my old PC. Type help, or tap a word. My programs are in code: tap one to run it, or open its source with vi.",
+   "about.txt": "I started programming at 10 and spent my teens writing games and software in assembly and C.",
+   "games": {
+    "worms86.txt": "Worms86: a little artillery game for the TI-86 graphing calculator, written as a teenager in Brittany. It runs on the calculator next to this PC."
+   }
+  }
+ },
+ "sf": {
+  "_about": "v1k: the San Francisco laptop's desktop (web/ix/sf.js). Edit freely: libraries (Libraries app), hub (Hub app: kind = models | datasets | spaces, id = the repo id on huggingface.co), videos (Videos app: thumb in web/media/sf/videos/). Talks only from his public record with a public video link.",
+  "libraries": [
+   {
+    "name": "Transformers",
+    "pip": "transformers",
+    "text": "Pretrained models for text, vision and audio, and the code to run and train them.",
+    "url": "https://github.com/huggingface/transformers"
+   },
+   {
+    "name": "Datasets",
+    "pip": "datasets",
+    "text": "Load, process and share datasets for machine learning.",
+    "url": "https://github.com/huggingface/datasets"
+   },
+   {
+    "name": "Diffusers",
+    "pip": "diffusers",
+    "text": "Diffusion models that generate images, video and audio.",
+    "url": "https://github.com/huggingface/diffusers"
+   },
+   {
+    "name": "Accelerate",
+    "pip": "accelerate",
+    "text": "Run the same PyTorch training code on one GPU or many.",
+    "url": "https://github.com/huggingface/accelerate"
+   },
+   {
+    "name": "DataTrove",
+    "pip": "datatrove",
+    "text": "Process, filter and deduplicate text data at very large scale.",
+    "url": "https://github.com/huggingface/datatrove"
+   },
+   {
+    "name": "smolagents",
+    "pip": "smolagents",
+    "text": "A small library for agents that act by writing code.",
+    "url": "https://github.com/huggingface/smolagents"
+   },
+   {
+    "name": "LeRobot",
+    "pip": "lerobot",
+    "text": "Models, datasets and tools for real-world robotics.",
+    "url": "https://github.com/huggingface/lerobot"
+   }
+  ],
+  "hub": [
+   {
+    "kind": "models",
+    "id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "tag": "Image-Text-to-Text"
+   },
+   {
+    "kind": "models",
+    "id": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "open-r1/OlympicCoder-7B",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "openai/gpt-oss-20b",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "deepseek-ai/DeepSeek-R1",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "Qwen/Qwen3-8B",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "bigscience/bloom",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "HuggingFaceTB/SmolLM3-3B",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "distilbert/distilbert-base-uncased",
+    "tag": "Fill-Mask"
+   },
+   {
+    "kind": "models",
+    "id": "google-bert/bert-base-uncased",
+    "tag": "Fill-Mask"
+   },
+   {
+    "kind": "models",
+    "id": "openai-community/gpt2",
+    "tag": "Text Generation"
+   },
+   {
+    "kind": "models",
+    "id": "lerobot/smolvla_base",
+    "tag": "Robotics"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceFW/fineweb-2",
+    "tag": "Text, multilingual"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceTB/finemath",
+    "tag": "Math"
+   },
+   {
+    "kind": "datasets",
+    "id": "open-r1/OpenR1-Math-220k",
+    "tag": "Reasoning"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceTB/smoltalk2",
+    "tag": "Chat"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceFW/fineweb",
+    "tag": "Text"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceFW/fineweb-edu",
+    "tag": "Text"
+   },
+   {
+    "kind": "datasets",
+    "id": "HuggingFaceTB/smoltalk",
+    "tag": "Chat"
+   },
+   {
+    "kind": "datasets",
+    "id": "lerobot/pusht",
+    "tag": "Robotics"
+   },
+   {
+    "kind": "datasets",
+    "id": "stanfordnlp/imdb",
+    "tag": "Text Classification"
+   },
+   {
+    "kind": "spaces",
+    "id": "HuggingFaceTB/smol-training-playbook",
+    "tag": "The Smol Training Playbook"
+   },
+   {
+    "kind": "spaces",
+    "id": "HuggingFaceTB/SmolVLM2",
+    "tag": "SmolVLM2 demo"
+   },
+   {
+    "kind": "spaces",
+    "id": "nanotron/ultrascale-playbook",
+    "tag": "The Ultra-Scale Playbook"
+   },
+   {
+    "kind": "spaces",
+    "id": "HuggingFaceFW/blogpost-fineweb-v1",
+    "tag": "FineWeb"
+   },
+   {
+    "kind": "spaces",
+    "id": "open-llm-leaderboard/open_llm_leaderboard",
+    "tag": "Leaderboard"
+   },
+   {
+    "kind": "spaces",
+    "id": "lerobot/visualize_dataset",
+    "tag": "LeRobot datasets"
+   }
+  ],
+  "videos": [
+   {
+    "title": "What if AI just works",
+    "venue": "TED AI, San Francisco",
+    "year": 2024,
+    "url": "https://www.ted.com/talks/thomas_wolf_what_if_ai_just_works",
+    "thumb": "ted-ai-2024.jpg"
+   },
+   {
+    "title": "Small language models, synthetic data and robotics",
+    "venue": "Web Summit, Lisbon",
+    "year": 2024,
+    "url": "https://www.youtube.com/watch?v=FoWpbpgyO18",
+    "thumb": "web-summit-2024.jpg"
+   },
+   {
+    "title": "A little guide to building Large Language Models in 2024",
+    "venue": "Lecture",
+    "year": 2024,
+    "url": "https://www.youtube.com/watch?v=2-SPH9hIKT8",
+    "thumb": "llm-guide-2024.jpg"
+   },
+   {
+    "title": "How open-source AI will reshape power dynamics in tech",
+    "venue": "The TED AI Show",
+    "year": 2024,
+    "url": "https://www.youtube.com/watch?v=oSuJbB-ao5c",
+    "thumb": "ted-ai-show-2024.jpg"
+   },
+   {
+    "title": "BigScience: building a Large-Hadron-Collider in AI and NLP",
+    "venue": "ELLIS NLP Workshop",
+    "year": 2021,
+    "url": "https://www.youtube.com/watch?v=11TZSKU7OPU",
+    "thumb": "bigscience-ellis-2021.jpg"
+   },
+   {
+    "title": "The Future of Natural Language Processing",
+    "venue": "Hugging Face lecture",
+    "year": 2020,
+    "url": "https://www.youtube.com/watch?v=G5lmya6eKtc",
+    "thumb": "future-of-nlp-2020.jpg"
+   }
+  ]
+ }
+}

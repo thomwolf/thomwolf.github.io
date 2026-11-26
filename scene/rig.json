@@ -1,0 +1,23 @@
+{
+ "_about": "v1g: camera rig in viewer (three.js, Y up) world coordinates, so any corner chunk can be shown first (build_house.py writes it at export)",
+ "cam_center": [
+  0.0,
+  1.35,
+  -0.0
+ ],
+ "look_corner1": [
+  0.0,
+  1.2,
+  -3.4
+ ],
+ "look_corner2": [
+  2.944,
+  1.2,
+  1.7
+ ],
+ "look_corner3": [
+  -2.944,
+  1.2,
+  1.7
+ ]
+}
