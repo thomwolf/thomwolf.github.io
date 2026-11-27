@@ -485,7 +485,7 @@ void main() {
     // v1l: a real page button on touch devices: its own click is the user gesture iOS wants, and it is a far bigger target than the
     // 'kbd' cell of the bar drawn on the little screen
     const kbdBtn = document.createElement('button'); kbdBtn.type = 'button'; kbdBtn.textContent = 'Keyboard'; kbdBtn.setAttribute('aria-label', 'Open the keyboard to type in the shell');
-    kbdBtn.style.cssText = 'position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:5;display:none;font:inherit;font-size:19px;padding:10px 22px;border-radius:999px;border:1px solid rgba(243,230,208,.55);background:rgba(20,16,12,.72);color:#f3e6d0;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+    kbdBtn.style.cssText = 'position:fixed;left:50%;top:60%;transform:translateX(-50%);z-index:5;display:none;font:inherit;font-size:16px;padding:10px 22px;border-radius:999px;border:1px solid rgba(243,230,208,.55);background:rgba(20,16,12,.72);color:#f3e6d0;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
     document.body.append(kbdBtn);
     kbdBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (mode === 'boot') go('shell'); kbdFocusNow(); });
     let crtFocused = false; const kbdBtnShow = () => { kbdBtn.style.display = TOUCH && crtFocused && !kbdOn && mode !== 'run' ? 'block' : 'none'; };

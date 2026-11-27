@@ -20,20 +20,20 @@
 <link rel="icon" type="image/png" sizes="16x16" href="./images/favicon-16x16.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   :root { --ink: #f3e6d0; --dim: rgba(243, 230, 208, .72); }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #0b0908; overflow: hidden; color: var(--ink);
-    font-family: "Instrument Serif", Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; }
+    font-family: "Lora", Georgia, "Times New Roman", serif;   /* v1m: Lora, the font of the text version (was Instrument Serif) */ -webkit-font-smoothing: antialiased; }
   canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   canvas#gl.dragging { cursor: grabbing; }
   canvas#gl.hot { cursor: pointer; }
   .hud { position: fixed; z-index: 2; pointer-events: none; text-shadow: 0 1px 14px rgba(0,0,0,.85); }
-  #name { top: max(18px, env(safe-area-inset-top)); left: max(22px, env(safe-area-inset-left)); font-size: 34px; letter-spacing: .005em; }
+  #name { top: max(20px, env(safe-area-inset-top)); left: max(22px, env(safe-area-inset-left)); font-size: 29px; letter-spacing: .005em; }
   #text { top: max(24px, env(safe-area-inset-top)); right: max(22px, env(safe-area-inset-right)); pointer-events: auto;
-    font-size: 19px; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(243,230,208,.4); padding-bottom: 1px; }
+    font-size: 16px; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(243,230,208,.4); padding-bottom: 1px; }
   #text:hover { border-bottom-color: var(--ink); }
   #text::after { content: ''; position: absolute; inset: -12px -10px; }   /* v1g: bigger tap area */
   #cap::before { content: ''; position: absolute; inset: -34px -60px; z-index: -1; background: radial-gradient(closest-side, rgba(10,8,6,.34), rgba(10,8,6,0)); pointer-events: none; }
@@ -44,41 +44,41 @@
   body.bright .hud { text-shadow: 0 1px 3px rgba(0,0,0,.55), 0 1px 14px rgba(0,0,0,.85); }
   #cap { left: 50%; transform: translateX(-50%); text-align: center; bottom: max(48px, env(safe-area-inset-bottom)); max-width: min(360px, 56vw); transition: opacity .35s; }
   #cap.hov { opacity: .12; }
-  #cap h2 { margin: 0; font-weight: 400; font-size: 30px; line-height: 1.1; }
-  #cap p { margin: 6px 0 0; font-size: 19px; color: var(--dim); font-style: italic; }
+  #cap h2 { margin: 0; font-weight: 400; font-size: 26px; line-height: 1.1; }
+  #cap p { margin: 6px 0 0; font-size: 16px; color: var(--dim); font-style: italic; }
   #cap p:empty { display: none; }
   #cap.out { opacity: 0; }
   #cap.rest { opacity: 0; transition: opacity 1.2s; pointer-events: none; }
-  #hint { right: max(22px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); font-size: 16px; color: var(--dim); font-style: italic; text-align: right; transition: opacity .6s; }
+  #hint { right: max(22px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--dim); font-style: italic; text-align: right; transition: opacity .6s; }
   #dots { position: fixed; z-index: 2; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; pointer-events: none; }
   #dots i { position: relative; width: 7px; height: 7px; border-radius: 50%; background: rgba(243,230,208,.3); transition: background .4s, transform .4s; pointer-events: auto; cursor: pointer; }
   #dots i::after { content: ''; position: absolute; inset: -12px -6px; }   /* v1g: about 31 x 19 px tap area per dot without moving them */
   #dots i.on { background: var(--ink); transform: scale(1.25); }
   @media (max-width: 640px) {
-    #name { font-size: 26px; } #text { font-size: 16px; top: max(22px, env(safe-area-inset-top)); }
-    #cap h2 { font-size: 24px; } #cap p { font-size: 16px; } #hint { display: none; }
+    #name { font-size: 22px; } #text { font-size: 14px; top: max(22px, env(safe-area-inset-top)); }
+    #cap h2 { font-size: 21px; } #cap p { font-size: 14px; } #hint { display: none; }
     #cap { max-width: 70vw; bottom: max(40px, env(safe-area-inset-bottom)); }
   }
-  #load { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 20px; font-style: italic; color: var(--dim); transition: opacity .6s; }
+  #load { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 17px; font-style: italic; color: var(--dim); transition: opacity .6s; }
   #load.done { opacity: 0; }
   /* v1g: interaction card (content.json) and a discreet Credits link */
   #card { position: fixed; z-index: 3; left: max(22px, env(safe-area-inset-left)); bottom: max(48px, env(safe-area-inset-bottom)); max-width: 340px;
     padding: 14px 18px 15px; background: rgba(14,11,9,.72); border: 1px solid rgba(243,230,208,.14); border-radius: 3px; backdrop-filter: blur(6px);
     opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .45s; pointer-events: none; }
   #card.on { opacity: 1; transform: none; pointer-events: auto; }
-  #card h3 { margin: 0; font-weight: 400; font-size: 24px; line-height: 1.15; }
-  #card p { margin: 7px 0 0; font-size: 17px; line-height: 1.32; color: var(--dim); }
-  #card a { display: inline-block; margin-top: 9px; font-size: 16px; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(243,230,208,.4); }
-  #credits { position: fixed; z-index: 2; left: max(22px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); font-size: 13px;
+  #card h3 { margin: 0; font-weight: 400; font-size: 21px; line-height: 1.15; }
+  #card p { margin: 7px 0 0; font-size: 15px; line-height: 1.32; color: var(--dim); }
+  #card a { display: inline-block; margin-top: 9px; font-size: 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(243,230,208,.4); }
+  #credits { position: fixed; z-index: 2; left: max(22px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); font-size: 12px;
     color: rgba(243,230,208,.45); text-decoration: none; font-style: italic; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
   #credits::after { content: ''; position: absolute; inset: -14px -10px; }
   #credits:hover { color: var(--ink); }
   #creditsPanel { position: fixed; z-index: 4; left: max(22px, env(safe-area-inset-left)); bottom: max(46px, env(safe-area-inset-bottom)); max-width: min(420px, calc(100vw - 44px));
-    padding: 12px 16px; background: rgba(14,11,9,.85); border: 1px solid rgba(243,230,208,.14); border-radius: 3px; font-size: 14px; color: var(--dim); display: none; }
+    padding: 12px 16px; background: rgba(14,11,9,.85); border: 1px solid rgba(243,230,208,.14); border-radius: 3px; font-size: 12px; color: var(--dim); display: none; }
   #creditsPanel.on { display: block; }
   #creditsPanel ul { margin: 0; padding-left: 16px; } #creditsPanel li { margin: 3px 0; }
-  @media (max-width: 640px) { #card { left: 12px; right: 12px; max-width: none; bottom: max(30px, env(safe-area-inset-bottom)); } #card h3 { font-size: 21px; } #card p { font-size: 16px; } }
-  noscript { position: fixed; inset: 0; display: grid; place-items: center; font-size: 22px; }
+  @media (max-width: 640px) { #card { left: 12px; right: 12px; max-width: none; bottom: max(30px, env(safe-area-inset-bottom)); } #card h3 { font-size: 18px; } #card p { font-size: 14px; } }
+  noscript { position: fixed; inset: 0; display: grid; place-items: center; font-size: 19px; }
 </style>
 <script type="importmap">
 { "imports": {

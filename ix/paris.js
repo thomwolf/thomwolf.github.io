@@ -347,7 +347,7 @@ export function setup(ctx) {
       if (!msUI) {
         const css = document.createElement('style');
         css.textContent = `#msctl{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:max(20px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;
-          font:15px "Instrument Serif",Georgia,serif;color:var(--ink,#f3e6d0);opacity:0;pointer-events:none;transition:opacity .4s}
+          font:13px "Lora",Georgia,serif;color:var(--ink,#f3e6d0);opacity:0;pointer-events:none;transition:opacity .4s}
           #msctl.on{opacity:1;pointer-events:auto}#msctl button{font:inherit;color:inherit;background:rgba(12,9,7,.55);border:1px solid rgba(243,230,208,.32);
           border-radius:15px;padding:4px 11px;cursor:pointer;-webkit-tap-highlight-color:transparent}#msctl button.on{background:rgba(243,230,208,.88);color:#16110c}
           #msctl .sea{display:flex;align-items:center;gap:2px;background:rgba(12,9,7,.55);border:1px solid rgba(243,230,208,.32);border-radius:15px;padding:0 3px 0 10px}
