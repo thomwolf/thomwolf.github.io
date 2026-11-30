@@ -20,6 +20,32 @@ const params = new URLSearchParams(location.search);
 // debug (v1f): ?still=T freezes every animation at time T seconds with a seeded random, so two captures of the same build are
 // pixel-identical (used to check that a single-corner rebake leaves the other corners untouched)
 const num = (k, d) => Number(params.get(k) ?? d);
+// v1m: retry a file that fails to load. One texture got a 503 from the host on the first public load and stayed missing until a
+// reload. Same-origin GETs are retried up to 3 times (0.8 s, 1.6 s, 3.2 s) on a network error or a 429 / 5xx answer; images, which
+// three.js loads through <img> and not fetch, get the same through ImageLoader. ?flaky=0.3 fails that share of first attempts (test).
+{ const FLAKY = num('flaky', 0), wait = n => new Promise(r => setTimeout(r, 800 * 2 ** n)), stats = window.__retry = { retried: 0, gaveUp: 0 };
+  const _fetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input?.url ?? String(input), method = (init?.method ?? input?.method ?? 'GET').toUpperCase();
+    let same = false; try { same = new URL(url, location.href).origin === location.origin; } catch { /* odd URL: leave it alone */ }
+    if (!same || method !== 'GET') return _fetch(input, init);
+    for (let n = 0; ; n++) {
+      let r = null, err = null;
+      try { r = FLAKY && n === 0 && Math.random() < FLAKY ? new Response('', { status: 503 }) : await _fetch(input instanceof Request ? input.clone() : input, init); } catch (e) { err = e; }
+      if (r && !(r.status === 429 || r.status >= 500)) return r;
+      if (n >= 3) { stats.gaveUp++; if (r) return r; throw err; }
+      stats.retried++; await wait(n);
+    }
+  };
+  const _il = THREE.ImageLoader.prototype.load;
+  THREE.ImageLoader.prototype.load = function (url, onLoad, onProgress, onError) {
+    let n = 0; const go = () => {
+      const fail = e => { if (n < 3) { stats.retried++; setTimeout(go, 800 * 2 ** n++); } else { stats.gaveUp++; onError?.(e); } };
+      if (FLAKY && n === 0 && Math.random() < FLAKY) { this.manager.itemStart(url); setTimeout(() => { this.manager.itemEnd(url); fail(new Error('flaky test')); }, 0); return undefined; }
+      return _il.call(this, url, onLoad, onProgress, fail); };
+    return go();
+  };
+}
 const STILL = params.has('still') ? Number(params.get('still')) || 1 : null;
 let _seed = 1234567; const reseed = n => { _seed = n; };   // three.js also draws from Math.random (UUIDs): animated bits reseed before they start
 if (STILL !== null) Math.random = () => { _seed = (_seed * 16807) % 2147483647; return (_seed - 1) / 2147483646; };
