@@ -6,6 +6,8 @@
 // - Then a small read-only bash-like shell as thom@breizh: help, ls (-l, -a), cd, pwd, cat/less/more, vi/nano/emacs (the viewer),
 //   gcc, nasm, ld, make, ./program or bare names, clear, uname (-a), whoami, date, echo, history, man, exit/logout. Unknown words get
 //   "bash: x: command not found"; DOS habits (dir, type, cls, edit, ver, cd..) still work silently.
+// - Jokes for visitors who poke at it: sudo, su, rm -rf /, reboot, ssh/curl/ping (the modem), /etc/shadow, :q. `write thom <note>`
+//   sends a note; every typed line goes to the owner's log (clog.js), which the first screen after the boot says.
 //   Desktop: type (history on Up/Down, Tab completion). Phone (and mouse): every file, folder and command on screen is tappable,
 //   plus a function-key bar on the last row; no system keyboard. Files: CONTENT.brittany.crt_fs (text) + the programs (crt_progs.js).
 // - CRT shader on ix_crt_screen: barrel, phosphor glow ring, scanlines and RGB mask that fade with fwidth, vignette, flicker, a slow
@@ -16,6 +18,7 @@
 // Ideas after kaiav.dev's terminal (owner's reference, 2026-11-22); all code here is new.
 import { FONT_W, FONT_H, FONT_CHARS, FONT_DATA } from './dosfont.js';
 import { makePrograms } from './crt_progs.js';
+import { makeLog } from './clog.js';
 
 export function setupCRT(ctx, H) {
   const { THREE, scene, camera, node, whenNodes, makeCanvas, beep, actx, tickers, instruments, FOCUS_VIEW, CONTENT, STILL } = ctx;
@@ -24,6 +27,7 @@ export function setupCRT(ctx, H) {
   const SHADER = params.get('crt') !== '0', GLOW = params.get('crtglow') !== '0', SCRL_K = Number(params.get('scrl') ?? 1);
   let reduced = false; try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { /* old browser */ }
   const MOTION = !reduced && STILL === null;
+  const LOG = STILL === null ? makeLog(params) : { cmd() {}, note() {} };   // what visitors type goes to the owner (clog.js)
 
   whenNodes(['ix_crt_screen'], () => {
     const mesh = node('ix_crt_screen');
@@ -81,6 +85,9 @@ export function setupCRT(ctx, H) {
     const mkpath = names => { let d = root; for (const n of names) { if (!d.kids.has(n)) d.kids.set(n, mkdir(n)); d = d.kids.get(n); } return d; };
     for (const d of ['bin', 'etc', 'home', 'tmp', 'usr', 'var']) mkpath([d]);
     mkpath(['etc']).kids.set('hostname', { name: 'hostname', text: 'breizh' });
+    mkpath(['etc']).kids.set('motd', { name: 'motd', text: 'Welcome to breizh. This terminal is logged: be nice, or be funny. Leave me a note with: write thom <your message>' });
+    mkpath(['etc']).kids.set('passwd', { name: 'passwd', text: 'root:x:0:0:root:/root:/bin/bash\nthom:x:500:100:Thomas:/home/thom:/bin/bash\nguest:x:501:100:you:/tmp:/bin/false' });
+    mkpath(['etc']).kids.set('shadow', { name: 'shadow', text: 'root:$1$kouign$amann.butter.butter:10592:0:99999:7:::\nthom:$1$crepe$NiceTryItsA1996Box:10592:0:99999:7:::\n# nothing to crack here. The real secrets are in the code.' });
     const HOME = ['home', 'thom'], home = mkpath(HOME);
     (function seed(dir, obj) {
       for (const [k, v] of Object.entries(obj ?? {})) {
@@ -133,7 +140,7 @@ export function setupCRT(ctx, H) {
       help: 'list the commands', ls: 'list a folder (ls -l: long)', cd: 'change folder (cd code, cd ..)', pwd: 'print the folder',
       cat: 'print a file (also less, more)', vi: 'look at a source file (also nano)', gcc: 'the C compiler', nasm: 'the assembler',
       make: 'compile a program: make snake', clear: 'clear the screen', uname: 'the system (uname -a)', whoami: 'who you are',
-      date: 'the date', echo: 'print its words', history: 'the commands typed', man: 'one line on a command', exit: 'step back (also logout)' };
+      date: 'the date', echo: 'print its words', history: 'the commands typed', man: 'one line on a command', write: 'leave me a note: write thom hello!', exit: 'step back (also logout)' };
     const notFound = (c, w) => say(c, 'bash: ' + w + ': command not found');
     function lsCmd(c, a) {
       const long = a.some(x => /^-\w*l/.test(x)), all = a.some(x => /^-\w*a/.test(x)), target = a.find(x => !x.startsWith('-')) ?? '.';
@@ -164,6 +171,18 @@ export function setupCRT(ctx, H) {
       const lines = p.ext === 'c' ? ['gcc -O2 -Wall -o ' + p.name + ' ' + p.name + '.c -lvga -lm'] : ['nasm -f elf ' + p.name + '.asm', 'gcc -o ' + p.name + ' ' + p.name + '.o -lvga'];
       for (const l of lines) later(.35, () => { if (!quiet) say(c, l); });
     }
+    const sayW = (c, t, fg = VGA[7]) => { for (const l of wrapText(t)) say(c, [[l, fg]]); };   // a long message wraps between words
+    function modem(c, a) {   // no network in 1996 Brittany: the phone line is busy
+      say(c, 'ATDT 0297' + String(Math.floor(Math.random() * 9000 + 1000)) + (a[0] ? '   (' + a[0].slice(0, 20) + ')' : ''));
+      later(1.4, () => { say(c, [['NO CARRIER', VGA[12]]]); }); later(.5, () => { sayW(c, '(someone is on the phone; try again after dinner)', VGA[8]); });
+    }
+    function nuke(c) {   // rm -rf /: the files go one by one, then the kernel gives up, then the PC boots again
+      const files = ['/bin/bash', '/bin/ls', '/etc/passwd', '/etc/shadow', '/home/thom/code/snake.c', '/home/thom/code/fire.asm', '/home/thom/games/worms86.txt', '/usr/lib/libvga.so', '/var/log/messages', '/vmlinuz'];
+      for (const f of files) later(.12, () => { say(c, "removed '" + f + "'"); });
+      later(.5, () => { sayW(c, 'Kernel panic: not syncing: you deleted Brittany', VGA[12]); });
+      later(2.2, () => reboot());
+    }
+    function reboot() { booted = false; sh.lines.length = 0; if (focused('ix_crt_screen') && STILL === null) { mode = 'boot'; bootT = 0; bootSound = 0; go('boot'); } else endBoot(); }
     const CMDS = {
       help: (c) => { say(c, [['GNU bash, version 2.03. Tap a command:', VGA[15]]]);
         const ks = Object.keys(MAN); for (let i = 0; i < ks.length; i += 4) say(c, ks.slice(i, i + 4).flatMap(k => [[k, VGA[15], /^(cd|man|echo)$/.test(k) ? null : k], [' '.repeat(9 - k.length), VGA[7]]]));
@@ -191,13 +210,30 @@ export function setupCRT(ctx, H) {
       history: (c) => c.hist.slice(-15).forEach((h, i, arr) => say(c, [[String(c.hist.length - arr.length + i + 1).padStart(5) + '  ', VGA[7]], [h, VGA[15], h]])),
       man: (c, a) => { if (!a[0]) { say(c, 'What manual page do you want?'); return; } const k = ALIAS[a[0]] ?? a[0];
         say(c, MAN[k] ? k + ' - ' + MAN[k] : PROG.get(k) ? k + ' - ' + PROG.get(k).what : 'No manual entry for ' + a[0]); },
+      sudo: (c, a) => { if (!a.length) { say(c, 'usage: sudo command'); return; }
+        say(c, '[sudo] password for thom:'); later(.8, () => { say(c, 'Sorry, try again.'); }); later(.8, () => { sayW(c, 'thom is not in the sudoers file.  This incident will be reported.', VGA[12]); }); },
+      su: (c) => { say(c, 'Password:'); later(1.2, () => { say(c, 'su: Authentication failure'); sayW(c, '(the root password is not on a post-it this time)', VGA[8]); }); },
+      rm: (c, a) => { const flags = a.filter(x => x.startsWith('-')).join(''), t = a.filter(x => !x.startsWith('-'));
+        if (/r/i.test(flags) && t.some(x => /^(\/|\/\*|~|~\/|\.\.?|\*)$/.test(x))) { nuke(c); return; }
+        if (!t.length) { say(c, 'rm: missing operand'); return; }
+        for (const x of t) say(c, "rm: cannot remove '" + x + "': Read-only file system"); },
+      reboot: (c) => { sayW(c, 'Broadcast message from thom: the system is going down for reboot NOW!'); later(1, () => reboot()); },
+      shutdown: (c) => CMDS.reboot(c), halt: (c) => CMDS.reboot(c),
+      ssh: (c, a) => modem(c, a), telnet: (c, a) => modem(c, a), ftp: (c, a) => modem(c, a), ping: (c, a) => modem(c, a),
+      curl: (c, a) => modem(c, a), wget: (c, a) => modem(c, a), lynx: (c, a) => modem(c, a), irc: (c, a) => modem(c, a), nc: (c, a) => modem(c, a),
+      write: (c, a) => { const who = (a[0] ?? '').toLowerCase(), msg = a.slice(1).join(' ').trim();
+        if (who !== 'thom' && who !== 'thomas') { say(c, a[0] ? 'write: ' + a[0] + ' is not logged in' : 'usage: write thom your message'); return; }
+        if (!msg) { sayW(c, 'usage: write thom your message (add your email if you want an answer)'); return; }
+        LOG.note(msg); sayW(c, 'Message from guest@breizh on tty1 ... sent.'); later(.6, () => { sayW(c, "thom's pager beeps. Thanks for the note!", VGA[10]); }); },
+      ':q': (c) => sayW(c, 'You are not in vi. But respect for knowing how to quit it.'),
       exit: () => { setTimeout(() => ctx.unfocus?.(), 30); }, logout: () => { setTimeout(() => ctx.unfocus?.(), 30); },   // after the click that typed it (main.js would refocus)
     };
-    const ALIAS = { dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', more: 'cat', less: 'cat', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
-    function exec(c, line, echo = true) {
+    const ALIAS = { mail: 'write', talk: 'write', wall: 'write', ':q!': ':q', ':wq': ':q', ':x': ':q', poweroff: 'reboot', dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', more: 'cat', less: 'cat', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
+    function exec(c, line, echo = true, log = true) {
       if (echo) say(c, [...promptSegs(c), [line, VGA[15]]]);
       let words = line.trim().split(/\s+/).filter(Boolean); if (!words.length) return;
       if (c === sh && (!c.hist.length || c.hist.at(-1) !== line)) c.hist.push(line); c.hi = -1;
+      if (c === sh && log) LOG.cmd(line);
       let k = words[0]; const lower = k.toLowerCase();
       if (/^cd(\.\.|\\)$/i.test(k)) { words = ['cd', k.slice(2) === '\\' ? '/' : '..', ...words.slice(1)]; k = 'cd'; }
       else if (!CMDS[k] && ['dir', 'type', 'cls', 'edit', 'ver', 'run'].includes(lower)) k = lower;   // DIR, TYPE... in capitals too
@@ -302,7 +338,7 @@ export function setupCRT(ctx, H) {
         const gn = a.createGain(); gn.gain.setValueAtTime(.0001, a.currentTime); gn.gain.exponentialRampToValueAtTime(.05, a.currentTime + .15); gn.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .8);
         n.connect(f).connect(gn).connect(a.destination); n.start(); } catch { /* audio blocked */ }
     }
-    function endBoot() { mode = 'shell'; booted = true; sh.lines.length = 0; say(sh, 'Linux 2.0.36 on breizh (tty1)'); say(sh, ''); say(sh, [['Type help, or tap a word.', VGA[8]]]); exec(sh, 'ls'); go('shell'); }
+    function endBoot() { mode = 'shell'; booted = true; sh.lines.length = 0; say(sh, 'Linux 2.0.36 on breizh (tty1)'); say(sh, ''); say(sh, [['This PC is logged: be nice or funny.', VGA[8]]]); say(sh, [['Type help, or tap a word.', VGA[8]]]); exec(sh, 'ls', true, false); go('shell'); }
 
     // ---------------------------------------------------------------- the demo loop (nobody at the desk)
     const DEMO = ['./stars', './ball', './plasma', './fire']; let dI = 0, dT = 0, dPhase = 'type';
@@ -440,7 +476,7 @@ void main() {
     function act(a) {
       if (a === 'kbd') { kbdFocus(); return; }
       if (a === 'close') { go('shell'); return; } if (a === 'make') { kbdBlur(); make(); return; }
-      if (busy) return; sh.input = ''; kbd.value = ''; exec(sh, a); if (/^cd\b/.test(a) && mode === 'shell') exec(sh, 'ls');   // a tapped folder also lists itself
+      if (busy) return; sh.input = ''; kbd.value = ''; exec(sh, a); if (/^cd\b/.test(a) && mode === 'shell') exec(sh, 'ls', true, false);   // a tapped folder also lists itself
       if (mode === 'shell') go('shell'); else kbdBlur(); dirty = true;
     }
 
@@ -480,7 +516,7 @@ void main() {
       else if (e.key === 'Escape') kbdBlur();
     });
     kbd.addEventListener('keyup', e => e.stopPropagation());
-    kbd.addEventListener('input', () => { if (mode !== 'shell' || busy) { kbd.value = sh.input; return; } sh.input = kbd.value.replace(/[\r\n]/g, '').slice(0, 60); dirty = true; });
+    kbd.addEventListener('input', () => { if (mode !== 'shell' || busy) { kbd.value = sh.input; return; } sh.input = kbd.value.replace(/[\r\n]/g, '').slice(0, 160); dirty = true; });
     kbdForm.addEventListener('submit', e => { e.preventDefault(); kbdEnter(); });
     // v1l: a real page button on touch devices: its own click is the user gesture iOS wants, and it is a far bigger target than the
     // 'kbd' cell of the bar drawn on the little screen
@@ -531,7 +567,7 @@ void main() {
         else if (e.key === 'Backspace') c.input = c.input.slice(0, -1);
         else if (e.key === 'Tab') complete(c);
         else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (!c.hist.length) return true; c.hi = c.hi < 0 ? c.hist.length : c.hi; c.hi = Math.max(0, Math.min(c.hist.length, c.hi + (e.key === 'ArrowUp' ? -1 : 1))); c.input = c.hist[c.hi] ?? ''; }
-        else if (e.key.length === 1) { if (c.input.length < 60) c.input += e.key; }
+        else if (e.key.length === 1) { if (c.input.length < 160) c.input += e.key; }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Delete') { /* no line editing: just keep the camera still */ }
         else return false;
         return true;
