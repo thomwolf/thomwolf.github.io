@@ -73,6 +73,10 @@
     color: rgba(243,230,208,.45); text-decoration: none; font-style: italic; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
   #credits::after { content: ''; position: absolute; inset: -14px -10px; }
   #credits:hover { color: var(--ink); }
+  #music { position: fixed; z-index: 2; left: calc(max(22px, env(safe-area-inset-left)) + 64px); bottom: max(22px, env(safe-area-inset-bottom));
+    font-family: inherit; font-size: 12px; font-style: italic; padding: 0; border: 0; background: none; cursor: pointer; color: rgba(243,230,208,.45); text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+  #music::after { content: ''; position: absolute; inset: -14px -10px; }
+  #music:hover, #music[aria-pressed="true"] { color: var(--ink); }
   #creditsPanel { position: fixed; z-index: 4; left: max(22px, env(safe-area-inset-left)); bottom: max(46px, env(safe-area-inset-bottom)); max-width: min(420px, calc(100vw - 44px));
     padding: 12px 16px; background: rgba(14,11,9,.85); border: 1px solid rgba(243,230,208,.14); border-radius: 3px; font-size: 12px; color: var(--dim); display: none; }
   #creditsPanel.on { display: block; }
@@ -96,6 +100,7 @@
 <div class="hud" id="hint">Drag or use the arrow keys to look around</div>
 <div id="card"><h3></h3><p></p><a target="_blank" rel="noopener"></a></div>
 <a id="credits" href="#credits">Credits</a>
+<button id="music" type="button" aria-pressed="false" aria-label="Background music">♪ Music</button>
 <div id="creditsPanel"><ul></ul></div>
 <div class="hud" id="load">Loading the house…</div>
 <div id="dots"><i></i><i></i><i></i></div>

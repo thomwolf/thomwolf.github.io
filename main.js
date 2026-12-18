@@ -1300,6 +1300,15 @@ function showCard(name) {
     cr.addEventListener('click', e => { e.preventDefault(); panel.classList.toggle('on'); });
     panel.addEventListener('click', () => panel.classList.remove('on'));
   } else if (cr) cr.style.display = 'none'; }
+// background music for the whole house (owner, 2026-12-18): a lofi loop (media/music/, AAC, 1.7 MB, streamed: nothing is fetched
+// before the first click), never started by the page itself; the button in the corner turns it on and off. It pauses while the
+// page is hidden and comes back with it.
+{ const b = $('music'); let el = null, on = false;
+  const set = v => { on = v; b.setAttribute('aria-pressed', String(v)); b.textContent = v ? '♪ Music on' : '♪ Music';
+    if (v) { el ??= Object.assign(new Audio('media/music/rainy-afternoon.m4a'), { loop: true, volume: .45, preload: 'auto' }); el.setAttribute('playsinline', ''); el.play().catch(() => set(false)); }
+    else el?.pause(); };
+  b?.addEventListener('click', e => { e.stopPropagation(); set(!on); b.blur(); });
+  addEventListener('visibilitychange', () => { if (!el || !on) return; if (document.hidden) el.pause(); else el.play().catch(() => {}); }); }
 function hint(s) { const h = $('hint'); h.textContent = s || 'Drag or use the arrow keys to look around'; h.style.opacity = s ? 1 : (hintHidden ? 0 : 1); }
 
 // input

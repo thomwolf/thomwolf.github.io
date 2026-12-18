@@ -180,7 +180,8 @@
   "Calathea Rufibarba 3D model: max_forsberg, CC BY 4.0 (adapted here).",
   "Hugging Face logo: Hugging Face brand assets (traced as a neon sign here).",
   "Terminal font on the Brittany computer: glyphs from Terminus Font, SIL Open Font License 1.1.",
-  "Piano samples: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (16 notes, trimmed, mono, re-encoded here)."
+  "Piano samples: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0 (16 notes, trimmed, mono, re-encoded here).",
+  "Music: Rainy Afternoon Vinyl, made with Suno."
  ],
  "brittany": {
   "_about": "v1h, Brittany corner. photos: prints in the rucksack (web/media/brittany/photos/, jpg or png, any size; ~1600 px on the long side is plenty), shown in this order, caption optional. The three placeholder_N.jpg are stand-ins until the owner's photos arrive: replace the list. music: recordings for the piano's player (web/media/brittany/music/, mp3 or m4a), shown in this order; the player stays hidden while the list is empty.",

@@ -7,6 +7,8 @@
 //   gcc, nasm, ld, make, ./program or bare names, clear, uname (-a), whoami, date, echo, history, man, exit/logout. Unknown words get
 //   "bash: x: command not found" (with a hint when x is a file or a folder here); DOS habits (dir, type, cls, edit, ver, cd..) still
 //   work silently. Quotes, and > / >> into a file: the visitor may write (echo, touch, mkdir, rm) in ~ and /tmp, for this visit only.
+// - A small capture-the-flag, three BZH{...} flags: ~/.plan (ls -a), the root password left in a comment of fire.asm (su, a
+//   Password: prompt that hides what is typed, then root@breizh#), and /root/flag.txt (root only). ps and top list funny processes.
 // - Jokes for visitors who poke at it: sudo, su, rm -rf /, reboot, ssh/curl/ping (the modem), /etc/shadow, :q. `write thom <note>`
 //   sends a note; every typed line goes to the owner's log (clog.js), which the first screen after the boot says.
 //   Desktop: type (history on Up/Down, Tab completion). Phone (and mouse): every file, folder and command on screen is tappable,
@@ -89,7 +91,10 @@ export function setupCRT(ctx, H) {
     mkpath(['etc']).kids.set('motd', { name: 'motd', text: 'Welcome to breizh. This terminal is logged: be nice, or be funny. Leave me a note with: write thom <your message>' });
     mkpath(['etc']).kids.set('passwd', { name: 'passwd', text: 'root:x:0:0:root:/root:/bin/bash\nthom:x:500:100:Thomas:/home/thom:/bin/bash\nguest:x:501:100:you:/tmp:/bin/false' });
     mkpath(['etc']).kids.set('shadow', { name: 'shadow', text: 'root:$1$kouign$amann.butter.butter:10592:0:99999:7:::\nthom:$1$crepe$NiceTryItsA1996Box:10592:0:99999:7:::\n# nothing to crack here. The real secrets are in the code.' });
+    mkpath(['root']).lock = true;   // root only (dirAt says why)
+    mkpath(['root']).kids.set('flag.txt', { name: 'flag.txt', text: 'BZH{3/3: kouign-amann for everyone}\nAll three flags. Well played! Tell me who you are: write thom <your name>' });
     const HOME = ['home', 'thom'], home = mkpath(HOME);
+    home.kids.set('.plan', { name: '.plan', text: 'BZH{1/3: a dot hides nothing from ls -a}\nTwo more. The root password is not in /etc/shadow: someone left it in the code.' });
     (function seed(dir, obj) {
       for (const [k, v] of Object.entries(obj ?? {})) {
         if (k.startsWith('_')) continue; const name = k.toLowerCase();
@@ -113,18 +118,21 @@ export function setupCRT(ctx, H) {
     const isHome = c => HOME.every((n, i) => c.cwd[i] === n);
     const pathOf = c => '/' + c.cwd.join('/');
     const shortPath = c => isHome(c) ? '~' + (c.cwd.length > 2 ? '/' + c.cwd.slice(2).join('/') : '') : pathOf(c);
-    const promptOf = c => 'thom@breizh:' + shortPath(c) + '$ ';
-    const promptSegs = c => [['thom@breizh', VGA[10]], [':', VGA[7]], [shortPath(c), VGA[9]], ['$ ', VGA[7]]];
+    const promptOf = c => c.pw ? 'Password: ' : (c.root ? 'root' : 'thom') + '@breizh:' + shortPath(c) + (c.root ? '# ' : '$ ');
+    const promptSegs = c => c.pw ? [['Password: ', VGA[7]]] : [[c.root ? 'root@breizh' : 'thom@breizh', c.root ? VGA[12] : VGA[10]], [':', VGA[7]], [shortPath(c), VGA[9]], [c.root ? '# ' : '$ ', VGA[7]]];
+    const shown = c => c.pw ? '' : c.input;   // a password is not echoed
     const say = (c, segs) => { c.lines.push(typeof segs === 'string' ? [[segs, VGA[7]]] : segs); if (c.lines.length > 200) c.lines.splice(0, 50); };
     const wrapText = (s, w = COLS) => { const out = []; for (const para of s.split('\n')) { let line = ''; for (const word of para.split(' ')) {
       const t = line ? line + ' ' + word : word; if (t.length > w && line) { out.push(line); line = word; } else line = t; }
       while (line.length > w) { out.push(line.slice(0, w)); line = line.slice(w); } out.push(line); } return out; };
+    let denied = false;   // the last dirAt failed on a root-only folder
+    const noSuch = () => denied ? 'Permission denied' : 'No such file or directory';
     const dirAt = (c, path) => {   // resolve a path (absolute, ~, or relative to the cwd) to a node, or null
       let cur = [...c.cwd], p = path;
-      if (p === '~' || p.startsWith('~/')) { cur = [...HOME]; p = p.slice(1); }
+      if (p === '~' || p.startsWith('~/')) { cur = [...HOME]; p = p.slice(2); }   // ~/x: from home (not from /)
       if (p.startsWith('/')) cur = [];
       for (const part of p.split('/').filter(Boolean)) { if (part === '.') continue; if (part === '..') { cur.pop(); continue; } cur.push(part); }
-      let n = root; for (const x of cur) { n = n.dir ? n.kids.get(x) : null; if (!n) return null; }
+      denied = false; let n = root; for (const x of cur) { n = n.dir ? n.kids.get(x) : null; if (!n) return null; if (n.lock && !c.root) { denied = true; return null; } }
       return { n, path: cur };
     };
     const rel = (c, path) => { if (path.join('/') === c.cwd.join('/')) return ''; const a = pathOf(c) === '/' ? '/' : pathOf(c) + '/', full = '/' + path.join('/'); return full.startsWith(a) ? full.slice(a.length) : full; };
@@ -141,12 +149,12 @@ export function setupCRT(ctx, H) {
       help: 'list the commands', ls: 'list a folder (ls -l: long)', cd: 'change folder (cd code, cd ..)', pwd: 'print the folder',
       cat: 'print a file (also less, more)', vi: 'look at a source file (also nano)', gcc: 'the C compiler', nasm: 'the assembler',
       make: 'compile a program: make snake', clear: 'clear the screen', uname: 'the system (uname -a)', whoami: 'who you are',
-      date: 'the date', echo: 'print its words', history: 'the commands typed', man: 'one line on a command', write: 'leave me a note: write thom hello!', exit: 'step back (also logout)' };
+      date: 'the date', echo: 'print its words', history: 'the commands typed', man: 'one line on a command', write: 'leave me a note: write thom hello!', ps: 'what is running (also top)', exit: 'step back (also logout)' };
     const notFound = (c, w) => say(c, 'bash: ' + w + ': command not found');
     function lsCmd(c, a) {
       const long = a.some(x => /^-\w*l/.test(x)), all = a.some(x => /^-\w*a/.test(x)), target = a.find(x => !x.startsWith('-')) ?? '.';
-      const r = dirAt(c, target); if (!r) { say(c, 'ls: ' + target + ': No such file or directory'); return; }
-      const list = r.n.dir ? sorted(r.n) : [r.n], pre = r.n.dir ? rel(c, r.path) : '';
+      const r = dirAt(c, target); if (!r) { say(c, 'ls: ' + target + ': ' + noSuch()); return; }
+      const list = r.n.dir ? sorted(r.n).filter(f => all || !f.name.startsWith('.')) : [r.n], pre = r.n.dir ? rel(c, r.path) : '';
       const actOf = f => { const p = (pre && pre !== '.' ? pre.replace(/\/?$/, '/') : '') + f.name;
         return f.dir ? 'cd ' + p : f.exe ? (p.includes('/') ? p : './' + p) : f.src ? 'vi ' + p : 'cat ' + p; };
       if (long) { say(c, 'total ' + Math.ceil(list.reduce((s, f) => s + sizeOf(f), 0) / 1024));
@@ -159,7 +167,7 @@ export function setupCRT(ctx, H) {
     function catCmd(c, a, cmd) {
       if (!a[0]) { say(c, cmd + ': missing file operand'); return; }
       for (const x of a) { const f = dirAt(c, x)?.n;
-        if (!f) { say(c, cmd + ': ' + x + ': No such file or directory'); continue; }
+        if (!f) { say(c, cmd + ': ' + x + ': ' + noSuch()); continue; }
         if (f.dir) { say(c, cmd + ': ' + x + ': Is a directory'); continue; }
         if (f.exe) { say(c, [['(a program: ', VGA[8]], ['./' + f.name, VGA[10], './' + f.name], [' runs it)', VGA[8]]]); continue; }
         for (const l of (f.src ? f.prog.src : wrapText(f.text))) say(c, l); }
@@ -192,14 +200,19 @@ export function setupCRT(ctx, H) {
       later(.5, () => { sayW(c, 'Kernel panic: not syncing: you deleted Brittany', VGA[12]); });
       later(2.2, () => reboot());
     }
-    function reboot() { booted = false; sh.lines.length = 0; if (focused('ix_crt_screen') && STILL === null) { mode = 'boot'; bootT = 0; bootSound = 0; go('boot'); } else endBoot(); }
+    function reboot() { booted = false; sh.root = false; sh.pw = null; sh.cwd = [...HOME]; sh.lines.length = 0; if (focused('ix_crt_screen') && STILL === null) { mode = 'boot'; bootT = 0; bootSound = 0; go('boot'); } else endBoot(); }
+    const PS = [['USER', '  PID', 'STAT', 'COMMAND'],   // ps and top; [user, pid, stat, command, %cpu]
+      ['root', '    1', 'S   ', 'init', '0.0'], ['root', '    7', 'S   ', 'kflushd', '0.1'], ['root', '   88', 'R   ', 'rain --forever', '61.2'],
+      ['root', '  133', 'S   ', 'crepe-maker -d', '18.4'], ['thom', '  204', 'Z   ', 'homework <defunct>', '0.0'],
+      ['thom', '  251', 'S   ', 'modem (busy: phone)', '0.0'], ['root', '  317', 'S   ', 'vi fire.asm', '0.3'],
+      ['thom', '  402', 'S   ', 'tetris --boss-key', '12.6'], ['thom', '  511', 'S   ', 'bash', '0.2'], ['thom', '  512', 'R   ', 'ps', '0.1']];
     const CMDS = {
       help: (c) => { say(c, [['GNU bash, version 2.03. Tap a command:', VGA[15]]]);
         const ks = Object.keys(MAN); for (let i = 0; i < ks.length; i += 4) say(c, ks.slice(i, i + 4).flatMap(k => [[k, VGA[15], /^(cd|man|echo)$/.test(k) ? null : k], [' '.repeat(9 - k.length), VGA[7]]]));
         say(c, [['programs: ', VGA[7]], ...PROGS.flatMap(p => [['./' + p.name, VGA[10], './' + p.name], [' ', VGA[7]]])]); },
       ls: lsCmd,
       cd: (c, a) => { const t = a[0] ?? '~', r = t === '-' ? { n: { dir: true }, path: c.prev } : dirAt(c, t);
-        if (!r) { say(c, 'bash: cd: ' + t + ': No such file or directory'); return; } if (!r.n.dir) { say(c, 'bash: cd: ' + t + ': Not a directory'); return; }
+        if (!r) { say(c, 'bash: cd: ' + t + ': ' + noSuch()); return; } if (!r.n.dir) { say(c, 'bash: cd: ' + t + ': Not a directory'); return; }
         c.prev = c.cwd; c.cwd = r.path; },
       pwd: (c) => say(c, pathOf(c)),
       cat: (c, a) => catCmd(c, a, 'cat'), less: (c, a) => catCmd(c, a, 'less'), more: (c, a) => catCmd(c, a, 'more'),
@@ -214,15 +227,18 @@ export function setupCRT(ctx, H) {
         const p = PROG.get(a[0].replace(/\.(c|asm)$/, '')); if (!p) { say(c, "make: *** No rule to make target `" + a[0] + "'.  Stop."); return; } build(c, p); },
       clear: (c) => { c.lines.length = 0; },
       uname: (c, a) => say(c, a.some(x => /^-\w*a/.test(x)) ? 'Linux breizh 2.0.36 #1 i486 unknown' : 'Linux'),
-      whoami: (c) => say(c, 'thom'),
+      whoami: (c) => say(c, c.root ? 'root' : 'thom'),
       date: (c) => say(c, new Date().toString().replace(/ GMT.*$/, '').replace(/^(\w+ \w+ \d+) (\d+) (.*)$/, '$1 $3 $2')),
       echo: (c, a) => say(c, a.join(' ')),
       history: (c) => c.hist.slice(-15).forEach((h, i, arr) => say(c, [[String(c.hist.length - arr.length + i + 1).padStart(5) + '  ', VGA[7]], [h, VGA[15], h]])),
       man: (c, a) => { if (!a[0]) { say(c, 'What manual page do you want?'); return; } const k = ALIAS[a[0]] ?? a[0];
         say(c, MAN[k] ? k + ' - ' + MAN[k] : PROG.get(k) ? k + ' - ' + PROG.get(k).what : 'No manual entry for ' + a[0]); },
-      sudo: (c, a) => { if (!a.length) { say(c, 'usage: sudo command'); return; }
+      sudo: (c, a) => { if (!a.length) { say(c, 'usage: sudo command'); return; } if (c.root) { exec(c, a.join(' '), false, false); return; }
         say(c, '[sudo] password for thom:'); later(.8, () => { say(c, 'Sorry, try again.'); }); later(.8, () => { sayW(c, 'thom is not in the sudoers file.  This incident will be reported.', VGA[12]); }); },
-      su: (c) => { say(c, 'Password:'); later(1.2, () => { say(c, 'su: Authentication failure'); sayW(c, '(the root password is not on a post-it this time)', VGA[8]); }); },
+      su: (c) => { if (c.root) { say(c, 'You are already root.'); return; } c.pw = 'su'; },   // the next line is the password (see exec)
+      ps: (c) => { for (const l of PS) say(c, l.slice(0, 4).join(' ').trimEnd()); },
+      top: (c) => { say(c, 'top - ' + new Date().toTimeString().slice(0, 5) + ' up 9 days, load: 0.42'); say(c, 'Tasks: ' + (PS.length - 1) + ', 1 running, 1 zombie');
+        say(c, ''); say(c, [[' PID USER  %CPU COMMAND', VGA[0], null, VGA[7]]]); for (const l of PS.slice(1)) say(c, l[1] + ' ' + l[0].padEnd(5) + l[4].padStart(5) + ' ' + l[3]); },
       rm: (c, a) => { const flags = a.filter(x => x.startsWith('-')).join(''), t = a.filter(x => !x.startsWith('-'));
         if (/r/i.test(flags) && t.some(x => /^(\/|\/\*|~|~\/|\.\.?|\*)$/.test(x))) { nuke(c); return; }
         if (!t.length) { say(c, 'rm: missing operand'); return; }
@@ -241,10 +257,14 @@ export function setupCRT(ctx, H) {
         if (!msg) { sayW(c, 'usage: write thom your message (add your email if you want an answer)'); return; }
         LOG.note(msg); sayW(c, 'Message from guest@breizh on tty1 ... sent.'); later(.6, () => { sayW(c, "thom's pager beeps. Thanks for the note!", VGA[10]); }); },
       ':q': (c) => sayW(c, 'You are not in vi. But respect for knowing how to quit it.'),
-      exit: () => { setTimeout(() => ctx.unfocus?.(), 30); }, logout: () => { setTimeout(() => ctx.unfocus?.(), 30); },   // after the click that typed it (main.js would refocus)
+      exit: (c) => { if (c?.root) { c.root = false; c.cwd = [...HOME]; say(c, 'logout'); return; } setTimeout(() => ctx.unfocus?.(), 30); }, logout: () => { setTimeout(() => ctx.unfocus?.(), 30); },   // after the click that typed it (main.js would refocus)
     };
     const ALIAS = { mail: 'write', talk: 'write', wall: 'write', ':q!': ':q', ':wq': ':q', ':x': ':q', poweroff: 'reboot', dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', more: 'cat', less: 'cat', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
     function exec(c, line, echo = true, log = true) {
+      if (c.pw) { c.pw = null; say(c, 'Password:');   // su: this line is the password, not a command (logged: it is a game)
+        if (log) LOG.cmd('(su password) ' + line);
+        later(.6, () => { if (/^gwenn?\s*ha\s*du$/i.test(line.trim())) { c.root = true; c.cwd = ['root']; say(c, [['BZH{2/3: root, the 1996 way}', VGA[14]]]); sayW(c, 'The last flag is in this folder.', VGA[8]); LOG.note('[CTF] a visitor got root'); }
+          else { say(c, 'su: Authentication failure'); sayW(c, '(the root password is not on a post-it this time)', VGA[8]); } }); return; }
       if (echo) say(c, [...promptSegs(c), [line, VGA[15]]]);
       let words = (line.match(/>>?|"[^"]*"?|'[^']*'?|[^\s"'>]+/g) ?? []).map(w => w.replace(/^(["'])(.*?)\1?$/, '$2')); if (!words.length) return;
       const ri = words.findIndex(w => w === '>' || w === '>>');   // echo hello > note.txt: the output goes into a file (a quoted ">" is a word)
@@ -298,14 +318,14 @@ export function setupCRT(ctx, H) {
     function drawShell(c, blink, bar) {
       fill('#000000', 0, 0, W, H); hit = [];
       const rowsN = kbdUp ? 11 : bar ? ROWS - 1 : ROWS;   // system keyboard up: the prompt stays in the upper half of the screen
-      const promptLine = busy || mode === 'boot' ? null : [...promptSegs(c), [c.input, VGA[15]]];
+      const promptLine = busy || mode === 'boot' ? null : [...promptSegs(c), [shown(c), VGA[15]]];
       const rows = []; for (const l of (promptLine ? [...c.lines, promptLine] : c.lines)) rows.push(...splitRows(l));
       const first = Math.max(0, rows.length - rowsN);
       rows.slice(first).forEach((segs, r) => { let col = 0; hit[r] = [];
         for (const [t, fg, act, bg] of segs) { if (act && t.trim()) { const lead = t.length - t.trimStart().length; hit[r].push([col + lead, col + t.trimEnd().length, act]); }
           text(col, r, t, fg, bg); col += t.length; } });
       const last = rows.length - first - 1; promptRow = promptLine ? last : -1;
-      if (promptLine && blink) { const n = promptOf(c).length + c.input.length; cursorAt(n % COLS === 0 && n ? COLS : n % COLS, n % COLS === 0 && n ? last : last); }
+      if (promptLine && blink) { const n = promptOf(c).length + shown(c).length; cursorAt(n % COLS === 0 && n ? COLS : n % COLS, n % COLS === 0 && n ? last : last); }
       else if (!promptLine && blink && mode !== 'boot') cursorAt(0, Math.min(rowsN - 1, last + 1));
       if (bar) { const r = ROWS - 1; let col = 0; hit[r] = [];   // mc-style function-key bar
         for (const [n, label, act] of BAR) { const w = label.length + 2; text(col, r, n, VGA[15]); text(col + 1, r, label.padEnd(w - 1), VGA[0], VGA[3]); hit[r].push([col, col + w, act]); col += w; } }

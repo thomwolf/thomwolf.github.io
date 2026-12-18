@@ -109,6 +109,7 @@ export function makePrograms() {
         const o = y * 320 + x; pix[o] = 128 + 30 * (sn(x / 16) + sy + sn((x + y + T) / 16) + sn(P.r[o] - T / 20)) & 255; } } } });
   S.push({ name: 'fire', ext: 'asm', what: 'fire, in assembly', src: [
     "; fire.asm - fire (nasm + svgalib)",
+    "; (root pw: gwennhadu - TODO change it)",
     "       global main",
     "       extern vga_getkey",
     "main:  call setup    ; edi = video RAM",

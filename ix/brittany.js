@@ -12,7 +12,7 @@
 // - stove: a close-up that frames the stove and the rucksack beside it (the chair no longer in the way); tap the rucksack: its lid
 //   opens, three prints rise out of it and a photo viewer opens (photos from content.json "brittany".photos, web/media/brittany/photos/).
 // - piano: a close-up of the keyboard from above and in front (on a portrait phone the two middle octaves), all 88 keys mapped
-//   (black and white, A0..C8, slide a finger for a glissando), a synthesised piano voice, and a small player for the recordings in
+//   (black and white, A0..C8, slide a finger for a glissando; on a computer keyboard, A S D F... from middle C), a synthesised piano voice, and a small player for the recordings in
 //   content.json "brittany".music (web/media/brittany/music/); nothing is shown while that list is empty.
 import { setupCRT } from './brittany/crt.js';
 export function setup(ctx) {
@@ -473,8 +473,24 @@ export function setup(ctx) {
     };
     let last = null;
     const play = (k, vel) => { if (!k) return; if (last !== null && last !== k.midi) pianoRelease(last); last = k.midi; pianoNote(k.midi, vel); showKey(k); };
+    // the computer keyboard plays too, by key position (e.code, so QWERTY, AZERTY... alike), the usual music-software layout: the
+    // middle row from A is C4 to F5 (white keys), the row above it the black keys; Z and X move an octave down / up. Chords work.
+    const KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon', 'Quote'];
+    const keyOf = midi => { for (let i = 0; i < 52; i++) { if (whiteMidi(i) === midi) return { midi, black: false, i }; if (whiteMidi(i) === midi - 1 && hasBlack(i)) return { midi, black: true, i }; } return null; };
+    const held = new Map(); let octave = 0;   // e.code -> midi
+    const releaseAll = () => { for (const m of held.values()) pianoRelease(m); held.clear(); };
+    addEventListener('keyup', e => { const m = held.get(e.code); if (m !== undefined) { held.delete(e.code); pianoRelease(m); } });
+    addEventListener('blur', releaseAll);
     const inst = {
-      hint: 'Tap the keys to play, slide for a glissando.',
+      hint: 'Play with the mouse, or on your keyboard: the middle row and the one above it.',
+      key(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (e.code === 'KeyZ' || e.code === 'KeyX') { if (!e.repeat) octave = Math.max(-3, Math.min(2, octave + (e.code === 'KeyZ' ? -1 : 1))); return true; }
+        const n = KEYS.indexOf(e.code); if (n < 0) return false; if (e.repeat || held.has(e.code)) return true;
+        const k = keyOf(60 + n + 12 * octave); if (!k) return true;
+        try { actx().resume?.(); } catch { /* no audio */ }
+        held.set(e.code, k.midi); pianoNote(k.midi, .8); showKey(k); return true;
+      },
       enter() {
         phoneHint('Tap the keys to play, slide for a glissando.'); player?.show(true); loadPianoSamples();
         try { actx().resume?.(); } catch { /* no audio */ }
@@ -489,7 +505,7 @@ export function setup(ctx) {
         const reserve = portrait ? { top: TRACKS.length ? .2 : .12, bottom: .24 } : { top: TRACKS.length ? .12 : .08, bottom: .1 };
         FOCUS_VIEW.ix_piano = FOCUS_VIEW.ix_piano_keys = frame('ix_piano', c, n, halfW, .1, reserve);
       },
-      leave() { phoneHint(''); player?.show(false); if (last !== null) pianoRelease(last); last = null; },
+      leave() { phoneHint(''); player?.show(false); if (last !== null) pianoRelease(last); last = null; releaseAll(); },
       // v1l: in the close-up a tap on a key is taken by pointer() below, so a click that reaches here is on the case, the lid or the
       // legs: it steps back (the piano fills the screen there, and 'tap elsewhere' had almost nowhere to land)
       click() { try { actx().resume?.(); } catch { /* no audio */ } if (/^ix_piano/.test(ctx.state().focus ?? '')) setTimeout(() => ctx.unfocus?.(), 30); },
