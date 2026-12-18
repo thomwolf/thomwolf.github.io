@@ -5,7 +5,8 @@
 //   init services [ OK ], a login typing itself), skippable by a tap or key.
 // - Then a small read-only bash-like shell as thom@breizh: help, ls (-l, -a), cd, pwd, cat/less/more, vi/nano/emacs (the viewer),
 //   gcc, nasm, ld, make, ./program or bare names, clear, uname (-a), whoami, date, echo, history, man, exit/logout. Unknown words get
-//   "bash: x: command not found"; DOS habits (dir, type, cls, edit, ver, cd..) still work silently.
+//   "bash: x: command not found" (with a hint when x is a file or a folder here); DOS habits (dir, type, cls, edit, ver, cd..) still
+//   work silently. Quotes, and > / >> into a file: the visitor may write (echo, touch, mkdir, rm) in ~ and /tmp, for this visit only.
 // - Jokes for visitors who poke at it: sudo, su, rm -rf /, reboot, ssh/curl/ping (the modem), /etc/shadow, :q. `write thom <note>`
 //   sends a note; every typed line goes to the owner's log (clog.js), which the first screen after the boot says.
 //   Desktop: type (history on Up/Down, Tab completion). Phone (and mouse): every file, folder and command on screen is tappable,
@@ -176,6 +177,15 @@ export function setupCRT(ctx, H) {
       say(c, 'ATDT 0297' + String(Math.floor(Math.random() * 9000 + 1000)) + (a[0] ? '   (' + a[0].slice(0, 20) + ')' : ''));
       later(1.4, () => { say(c, [['NO CARRIER', VGA[12]]]); }); later(.5, () => { sayW(c, '(someone is on the phone; try again after dinner)', VGA[8]); });
     }
+    const writable = path => HOME.every((n, i) => path[i] === n) || path[0] === 'tmp';   // the visitor's own files, this visit only
+    function newNode(c, target, cmd, node) {   // a file or folder the visitor makes: its parent folder, or null (and why not)
+      const i = target.replace(/\/+$/, '').lastIndexOf('/'), name = target.replace(/\/+$/, '').slice(i + 1), up = dirAt(c, i < 0 ? '.' : target.slice(0, i) || '/');
+      if (!up?.n.dir || !name || name === '.' || name === '..') { say(c, cmd + ': ' + target + ': No such file or directory'); return null; }
+      const old = up.n.kids.get(name);
+      if (!writable(up.path) || (old && !old.mine)) { say(c, cmd + ': ' + target + ': ' + (writable(up.path) ? 'Permission denied' : 'Read-only file system')); return null; }
+      if (old?.dir) { say(c, cmd + ': ' + target + ': Is a directory'); return null; }
+      if (node) up.n.kids.set(name, { name, mine: true, ...node(old) }); return up;
+    }
     function nuke(c) {   // rm -rf /: the files go one by one, then the kernel gives up, then the PC boots again
       const files = ['/bin/bash', '/bin/ls', '/etc/passwd', '/etc/shadow', '/home/thom/code/snake.c', '/home/thom/code/fire.asm', '/home/thom/games/worms86.txt', '/usr/lib/libvga.so', '/var/log/messages', '/vmlinuz'];
       for (const f of files) later(.12, () => { say(c, "removed '" + f + "'"); });
@@ -216,7 +226,12 @@ export function setupCRT(ctx, H) {
       rm: (c, a) => { const flags = a.filter(x => x.startsWith('-')).join(''), t = a.filter(x => !x.startsWith('-'));
         if (/r/i.test(flags) && t.some(x => /^(\/|\/\*|~|~\/|\.\.?|\*)$/.test(x))) { nuke(c); return; }
         if (!t.length) { say(c, 'rm: missing operand'); return; }
-        for (const x of t) say(c, "rm: cannot remove '" + x + "': Read-only file system"); },
+        for (const x of t) { const r = dirAt(c, x); if (r?.n.mine && (!r.n.dir || /r/i.test(flags))) { dirAt(c, x.replace(/\/?[^/]+\/?$/, '') || '.').n.kids.delete(r.n.name); continue; }
+          sayW(c, "rm: cannot remove '" + x + "': " + (!r ? 'No such file or directory' : r.n.mine ? 'Is a directory' : 'Read-only file system')); } },
+      touch: (c, a) => { if (!a[0]) { say(c, 'touch: missing file operand'); return; } for (const x of a) if (!dirAt(c, x)) newNode(c, x, 'touch', () => ({ text: '' })); },
+      mkdir: (c, a) => { if (!a[0]) { say(c, 'mkdir: missing operand'); return; }
+        for (const x of a) { if (dirAt(c, x)) { say(c, "mkdir: cannot create directory '" + x + "': File exists"); continue; } newNode(c, x, 'mkdir', () => ({ dir: true, kids: new Map() })); } },
+      ll: (c, a) => lsCmd(c, ['-l', ...a]),
       reboot: (c) => { sayW(c, 'Broadcast message from thom: the system is going down for reboot NOW!'); later(1, () => reboot()); },
       shutdown: (c) => CMDS.reboot(c), halt: (c) => CMDS.reboot(c),
       ssh: (c, a) => modem(c, a), telnet: (c, a) => modem(c, a), ftp: (c, a) => modem(c, a), ping: (c, a) => modem(c, a),
@@ -231,8 +246,13 @@ export function setupCRT(ctx, H) {
     const ALIAS = { mail: 'write', talk: 'write', wall: 'write', ':q!': ':q', ':wq': ':q', ':x': ':q', poweroff: 'reboot', dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', more: 'cat', less: 'cat', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
     function exec(c, line, echo = true, log = true) {
       if (echo) say(c, [...promptSegs(c), [line, VGA[15]]]);
-      let words = line.trim().split(/\s+/).filter(Boolean); if (!words.length) return;
-      if (c === sh && (!c.hist.length || c.hist.at(-1) !== line)) c.hist.push(line); c.hi = -1;
+      let words = (line.match(/>>?|"[^"]*"?|'[^']*'?|[^\s"'>]+/g) ?? []).map(w => w.replace(/^(["'])(.*?)\1?$/, '$2')); if (!words.length) return;
+      const ri = words.findIndex(w => w === '>' || w === '>>');   // echo hello > note.txt: the output goes into a file (a quoted ">" is a word)
+      if (ri >= 0 && line.match(/>>?|"[^"]*"?|'[^']*'?|[^\s"'>]+/g)[ri].length <= 2) { const to = words[ri + 1], app = words[ri] === '>>';
+        if (!to) { say(c, "bash: syntax error near unexpected token `newline'"); return; }
+        const keep = c.lines; c.lines = []; exec(c, words.slice(0, ri).map(w => /\s/.test(w) ? '"' + w + '"' : w).join(' '), false, false); const out = c.lines; c.lines = keep;
+        newNode(c, to, 'bash', old => ({ text: (app && old?.text ? old.text + '\n' : '') + out.map(l => l.map(x => x[0]).join('')).join('\n') })); return; }
+      if (c === sh && log && (!c.hist.length || c.hist.at(-1) !== line)) c.hist.push(line); c.hi = -1;
       if (c === sh && log) LOG.cmd(line);
       let k = words[0]; const lower = k.toLowerCase();
       if (/^cd(\.\.|\\)$/i.test(k)) { words = ['cd', k.slice(2) === '\\' ? '/' : '..', ...words.slice(1)]; k = 'cd'; }
@@ -244,6 +264,7 @@ export function setupCRT(ctx, H) {
       const p = progByName(c, k); if (p) { runProg(p); return; }
       if (k.includes('/')) { const n = dirAt(c, k)?.n; say(c, 'bash: ' + k + ': ' + (!n ? 'No such file or directory' : n.dir ? 'is a directory' : 'Permission denied')); return; }
       notFound(c, k);
+      const n = dirAt(c, k)?.n; if (n) say(c, [['(', VGA[8]], [n.dir ? 'cd ' + k : 'cat ' + k, VGA[15], n.dir ? 'cd ' + k : 'cat ' + k], [n.dir ? ' goes in that folder)' : ' shows that file)', VGA[8]]]);
     }
     function complete(c) {   // Tab: a command (first word) or a path
       const m = c.input.match(/^(\S*)$|^(.*\s)(\S*)$/); if (!m) return;
