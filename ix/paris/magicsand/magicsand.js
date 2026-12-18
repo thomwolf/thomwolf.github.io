@@ -10,10 +10,10 @@
 //   ms.setAnimals(mode) 'off' | 'animals' (30 fish, 6 rabbits, 2 sharks) | 'mothers' (the mothers game)
 //   ms.seaLevel(mm)     raises the water by mm (the original's "Vertical offset" slider, -100..100 mm, with the opposite sign)
 //   ms.step(n)          advances the animals n frames (captures and tests)
-import { VirtualKinect } from './kinect.js';
-import { ColorMap, parseSettings, SandSurfaceRenderer } from './sandsurface.js';
-import { BoidGameController } from './boidgame.js';
-import { BLIT_VERT, BLIT_FRAG } from './shaders.js';
+import { VirtualKinect } from './kinect.js?v=c31b49fe';
+import { ColorMap, parseSettings, SandSurfaceRenderer } from './sandsurface.js?v=c31b49fe';
+import { BoidGameController } from './boidgame.js?v=c31b49fe';
+import { BLIT_VERT, BLIT_FRAG } from './shaders.js?v=c31b49fe';
 
 const BASE = new URL('./', import.meta.url);
 

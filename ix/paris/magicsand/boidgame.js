@@ -8,8 +8,8 @@
 // Not ported: the two-player countdown and scores (fonts, splash screen), the GUI sliders.
 // Drawing: ofPolyline/ofPath with curveTo (Catmull-Rom) and ofDrawCircle become triangles in one dynamic three.js geometry,
 // drawn in projector pixels into the projector picture, like fboVehicles over fboProjWindow.
-import { V, Rect, Fish, Rabbit, Shark, DangerousBOID, ofRandom } from './vehicle.js';
-import { SHAPES_VERT, SHAPES_FRAG } from './shaders.js';
+import { V, Rect, Fish, Rabbit, Shark, DangerousBOID, ofRandom } from './vehicle.js?v=c31b49fe';
+import { SHAPES_VERT, SHAPES_FRAG } from './shaders.js?v=c31b49fe';
 
 // --- a tiny painter standing in for openFrameworks' immediate-mode drawing (ofTranslate/ofRotate, ofSetColor, ofFill/ofNoFill,
 // ofSetLineWidth, ofPolyline::curveTo + draw, ofPath fill, ofDrawCircle)

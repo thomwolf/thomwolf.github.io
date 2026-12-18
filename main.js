@@ -9,7 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { buildPlaceholder } from './placeholder.js';
+import { buildPlaceholder } from './placeholder.js?v=c31b49fe';
 // v1k: a non-finite colour (a normalize() of a zero vector somewhere at a grazing angle) would spread through the bloom as flickering
 // black blocks: every standard material now ends with a guard that replaces such a pixel by its plain albedo.
 THREE.ShaderChunk.opaque_fragment = 'if (!(dot(outgoingLight, vec3(1.0)) < 1.0e5)) outgoingLight = diffuseColor.rgb * 0.25;\noutgoingLight = max(outgoingLight, vec3(0.0));\n' + THREE.ShaderChunk.opaque_fragment;
@@ -174,7 +174,7 @@ function runPending() { for (const p of [...pending]) if (p.names.every(n => nod
 let allLoaded = !later.length;
 // v1g: interaction cards and credits (content.json, a draft for review): a card shows when its object is focused
 let CONTENT = { cards: {}, credits: [] };
-try { const r = await fetch('content.json'); if (r.ok) CONTENT = await r.json(); } catch { /* no cards */ }
+try { const r = await fetch('content.json?v=c31b49fe'); if (r.ok) CONTENT = await r.json(); } catch { /* no cards */ }
 
 // ------------------------------------------------------------------ mood: lights
 // Baked lighting: when scene/bake/bake.json exists, meshes tagged userData.bake_group (shell | furn | props) are
@@ -1200,7 +1200,7 @@ let focusGain = 1;   // v1k: eased toward FOCUS_VIEW[focused].gain (close-ups of
 const IXCTX = { THREE, scene, camera, renderer, node, worldPos, whenNodes, runPending, makeCanvas, paintMesh, beep, actx, tickers, instruments, registry,
   focusKey: () => focusKey, focusOn: n => focusOn(n), unfocus: () => unfocus(), hint: s => hint(s), showCard: n => showCard(n), CONTENT, params, num, STILL, PHONE,
   FOCUS_VIEW, screenLight: SCRL, pickable: n => EXTRA_PICK.add(n), cardAlias: cardAliases, contactShadow: objs => csRegister(objs), state: () => ({ stop: mod3(Math.round(pos)), pos, focus: focusKey }) };
-for (const m of ['brittany', 'paris', 'sf']) { try { (await import(`./ix/${m}.js`)).setup(IXCTX); } catch (e) { console.warn('interaction module ' + m, e); } }
+for (const m of ['brittany', 'paris', 'sf']) { try { (await import(`./ix/${m}.js?v=c31b49fe`)).setup(IXCTX); } catch (e) { console.warn('interaction module ' + m, e); } }
 runPending(); buildRegistry();
 function nearestIx(o) { for (let p = o; p; p = p.parent) if (/^ix_/.test(p.name)) return p.name; return null; }
 

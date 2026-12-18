@@ -368,7 +368,7 @@ export function setup(ctx) {
       // sea level (Magic-Sand's base plane, fitted to the flattened sand at calibration): 15 mm (model) under the mean height of the
       // sculpted sand, so that its hollow is the sea and the plain low land; ?mssea=<mm> shifts it
       let hsea = 0; for (let c = 0; c < H0.length; c++) hsea += H0[c]; hsea = hsea / H0.length - 0.015;
-      import('./paris/magicsand/magicsand.js').then(M => M.createMagicSand({ THREE, renderer: ctx.renderer, NU, NV, H, XI, YI,
+      import('./paris/magicsand/magicsand.js?v=c31b49fe').then(M => M.createMagicSand({ THREE, renderer: ctx.renderer, NU, NV, H, XI, YI,
         hsea: hsea + ctx.num('mssea', 0) / 1000, scale: ctx.num('msscale', 2), projW: ctx.num('msres', 768), onTexture: t => showTex(t) })).then(m => {
         ms = m; showTex(ms.texture); window.__sandbox.msReady = true;
         // owner (2026-11-21): the animals are on by default (?msa=0 off, ?msa=m the mothers game)

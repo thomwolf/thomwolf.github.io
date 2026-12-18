@@ -19,9 +19,9 @@
 // - The screen lights its surroundings: a running average colour of what is drawn (no read-back) drives an additive halo quad and
 //   main.js's screen-light term on the Brittany materials (ctx.screenLight, see USE_SCRL in main.js); ?scrl=K scales it (default 1).
 // Ideas after kaiav.dev's terminal (owner's reference, 2026-11-22); all code here is new.
-import { FONT_W, FONT_H, FONT_CHARS, FONT_DATA } from './dosfont.js';
-import { makePrograms } from './crt_progs.js';
-import { makeLog } from './clog.js';
+import { FONT_W, FONT_H, FONT_CHARS, FONT_DATA } from './dosfont.js?v=c31b49fe';
+import { makePrograms } from './crt_progs.js?v=c31b49fe';
+import { makeLog } from './clog.js?v=c31b49fe';
 
 export function setupCRT(ctx, H) {
   const { THREE, scene, camera, node, whenNodes, makeCanvas, beep, actx, tickers, instruments, FOCUS_VIEW, CONTENT, STILL } = ctx;
@@ -147,7 +147,7 @@ export function setupCRT(ctx, H) {
     const later = (s, fn) => { queue.push([s, fn]); busy = queue.length; };
     const MAN = {
       help: 'list the commands', ls: 'list a folder (ls -l: long)', cd: 'change folder (cd code, cd ..)', pwd: 'print the folder',
-      cat: 'print a file (also less, more)', vi: 'look at a source file (also nano)', gcc: 'the C compiler', nasm: 'the assembler',
+      cat: 'print a file (head: its start; less: page it)', vi: 'look at a source file (also nano)', gcc: 'the C compiler', nasm: 'the assembler',
       make: 'compile a program: make snake', clear: 'clear the screen', uname: 'the system (uname -a)', whoami: 'who you are',
       date: 'the date', echo: 'print its words', history: 'the commands typed', man: 'one line on a command', write: 'leave me a note: write thom hello!', ps: 'what is running (also top)', exit: 'step back (also logout)' };
     const notFound = (c, w) => say(c, 'bash: ' + w + ': command not found');
@@ -215,7 +215,8 @@ export function setupCRT(ctx, H) {
         if (!r) { say(c, 'bash: cd: ' + t + ': ' + noSuch()); return; } if (!r.n.dir) { say(c, 'bash: cd: ' + t + ': Not a directory'); return; }
         c.prev = c.cwd; c.cwd = r.path; },
       pwd: (c) => say(c, pathOf(c)),
-      cat: (c, a) => catCmd(c, a, 'cat'), less: (c, a) => catCmd(c, a, 'less'), more: (c, a) => catCmd(c, a, 'more'),
+      cat: (c, a) => catCmd(c, a, 'cat'), less: viCmd, more: viCmd,   // a pager: the viewer, from the top (cat scrolls a long file away)
+      head: (c, a) => { const n = /^-n?\d+$/.test(a[0] ?? '') ? +a.shift().replace(/\D/g, '') : 10, keep = c.lines.length; catCmd(c, a, 'head'); c.lines.splice(keep + n); },
       vi: viCmd, vim: viCmd, nano: viCmd, emacs: viCmd,
       gcc: (c, a) => { const src = a.find(x => /\.c$/.test(x)); if (!src) { say(c, 'gcc: No input files'); return; }
         const f = dirAt(c, src)?.n; if (!f?.src) { say(c, 'gcc: ' + src + ': No such file or directory'); return; } build(c, f.prog, true); },
@@ -259,7 +260,7 @@ export function setupCRT(ctx, H) {
       ':q': (c) => sayW(c, 'You are not in vi. But respect for knowing how to quit it.'),
       exit: (c) => { if (c?.root) { c.root = false; c.cwd = [...HOME]; say(c, 'logout'); return; } setTimeout(() => ctx.unfocus?.(), 30); }, logout: () => { setTimeout(() => ctx.unfocus?.(), 30); },   // after the click that typed it (main.js would refocus)
     };
-    const ALIAS = { mail: 'write', talk: 'write', wall: 'write', ':q!': ':q', ':wq': ':q', ':x': ':q', poweroff: 'reboot', dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', more: 'cat', less: 'cat', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
+    const ALIAS = { mail: 'write', talk: 'write', wall: 'write', ':q!': ':q', ':wq': ':q', ':x': ':q', poweroff: 'reboot', dir: 'ls', type: 'cat', cls: 'clear', edit: 'vi', ver: 'uname', run: '', md: '', vim: 'vi', nano: 'vi', emacs: 'vi', logout: 'exit' };   // DOS habits still work
     function exec(c, line, echo = true, log = true) {
       if (c.pw) { c.pw = null; say(c, 'Password:');   // su: this line is the password, not a command (logged: it is a game)
         if (log) LOG.cmd('(su password) ' + line);
@@ -272,7 +273,7 @@ export function setupCRT(ctx, H) {
         if (!to) { say(c, "bash: syntax error near unexpected token `newline'"); return; }
         const keep = c.lines; c.lines = []; exec(c, words.slice(0, ri).map(w => /\s/.test(w) ? '"' + w + '"' : w).join(' '), false, false); const out = c.lines; c.lines = keep;
         newNode(c, to, 'bash', old => ({ text: (app && old?.text ? old.text + '\n' : '') + out.map(l => l.map(x => x[0]).join('')).join('\n') })); return; }
-      if (c === sh && log && (!c.hist.length || c.hist.at(-1) !== line)) c.hist.push(line); c.hi = -1;
+      c.cur = null; if (c === sh && log && (!c.hist.length || c.hist.at(-1) !== line)) c.hist.push(line); c.hi = -1;
       if (c === sh && log) LOG.cmd(line);
       let k = words[0]; const lower = k.toLowerCase();
       if (/^cd(\.\.|\\)$/i.test(k)) { words = ['cd', k.slice(2) === '\\' ? '/' : '..', ...words.slice(1)]; k = 'cd'; }
@@ -325,7 +326,9 @@ export function setupCRT(ctx, H) {
         for (const [t, fg, act, bg] of segs) { if (act && t.trim()) { const lead = t.length - t.trimStart().length; hit[r].push([col + lead, col + t.trimEnd().length, act]); }
           text(col, r, t, fg, bg); col += t.length; } });
       const last = rows.length - first - 1; promptRow = promptLine ? last : -1;
-      if (promptLine && blink) { const n = promptOf(c).length + shown(c).length; cursorAt(n % COLS === 0 && n ? COLS : n % COLS, n % COLS === 0 && n ? last : last); }
+      if (promptLine && blink) { const end = promptOf(c).length + shown(c).length, n = promptOf(c).length + caretOf(c);
+        if (n >= end) cursorAt(n % COLS === 0 && n ? COLS : n % COLS, last);
+        else cursorAt(n % COLS, last - ((end % COLS === 0 ? end / COLS - 1 : Math.floor(end / COLS)) - Math.floor(n / COLS))); }   // Left / Right moved it back
       else if (!promptLine && blink && mode !== 'boot') cursorAt(0, Math.min(rowsN - 1, last + 1));
       if (bar) { const r = ROWS - 1; let col = 0; hit[r] = [];   // mc-style function-key bar
         for (const [n, label, act] of BAR) { const w = label.length + 2; text(col, r, n, VGA[15]); text(col + 1, r, label.padEnd(w - 1), VGA[0], VGA[3]); hit[r].push([col, col + w, act]); col += w; } }
@@ -556,7 +559,10 @@ void main() {
       else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const c = sh; if (!c.hist.length) return; c.hi = c.hi < 0 ? c.hist.length : c.hi; c.hi = Math.max(0, Math.min(c.hist.length, c.hi + (e.key === 'ArrowUp' ? -1 : 1))); c.input = kbd.value = c.hist[c.hi] ?? ''; }
       else if (e.key === 'Escape') kbdBlur();
     });
-    kbd.addEventListener('keyup', e => e.stopPropagation());
+    kbd.addEventListener('keyup', e => { e.stopPropagation(); dirty = true; });   // a caret moved by Left / Right / Home / End is drawn
+    function caretOf(c) {   // where the cursor is drawn: the line's end, or c.cur (desktop keys), or the system keyboard input's caret
+      if (c.pw) return 0; const i = c === sh && document.activeElement === kbd ? kbd.selectionStart : c.cur;
+      return i == null ? c.input.length : Math.min(i, c.input.length); }
     kbd.addEventListener('input', () => { if (mode !== 'shell' || busy) { kbd.value = sh.input; return; } sh.input = kbd.value.replace(/[\r\n]/g, '').slice(0, 160); dirty = true; });
     kbdForm.addEventListener('submit', e => { e.preventDefault(); kbdEnter(); });
     // v1l: a real page button on touch devices: its own click is the user gesture iOS wants, and it is a far bigger target than the
@@ -604,12 +610,17 @@ void main() {
         const fk = /^F([1-6])$/.exec(e.key); if (fk) { act(BAR[+fk[1] - 1][2]); return true; }
         if (busy) return true;
         const c = sh;
+        const at = c.cur ?? c.input.length;   // the cursor in the line (owner 18/12: Left / Right should move it)
         if (e.key === 'Enter') { const l = c.input; c.input = ''; exec(c, l); }
-        else if (e.key === 'Backspace') c.input = c.input.slice(0, -1);
-        else if (e.key === 'Tab') complete(c);
-        else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (!c.hist.length) return true; c.hi = c.hi < 0 ? c.hist.length : c.hi; c.hi = Math.max(0, Math.min(c.hist.length, c.hi + (e.key === 'ArrowUp' ? -1 : 1))); c.input = c.hist[c.hi] ?? ''; }
-        else if (e.key.length === 1) { if (c.input.length < 160) c.input += e.key; }
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Delete') { /* no line editing: just keep the camera still */ }
+        else if (e.key === 'Backspace') { if (at) { c.input = c.input.slice(0, at - 1) + c.input.slice(at); c.cur = at - 1; } }
+        else if (e.key === 'Delete') c.input = c.input.slice(0, at) + c.input.slice(at + 1);
+        else if (e.key === 'ArrowLeft') c.cur = Math.max(0, at - 1);
+        else if (e.key === 'ArrowRight') c.cur = Math.min(c.input.length, at + 1);
+        else if (e.key === 'Home') c.cur = 0;
+        else if (e.key === 'End') c.cur = null;
+        else if (e.key === 'Tab') { complete(c); c.cur = null; }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { c.cur = null; if (!c.hist.length) return true; c.hi = c.hi < 0 ? c.hist.length : c.hi; c.hi = Math.max(0, Math.min(c.hist.length, c.hi + (e.key === 'ArrowUp' ? -1 : 1))); c.input = c.hist[c.hi] ?? ''; }
+        else if (e.key.length === 1) { if (c.input.length < 160) { c.input = c.input.slice(0, at) + e.key + c.input.slice(at); c.cur = at + 1; } }
         else return false;
         return true;
       },

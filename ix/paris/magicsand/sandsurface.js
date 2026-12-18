@@ -7,7 +7,7 @@
 // with the contour lines found from the pass-1 values at the four pixel corners. Settings and colour map come from the shipped
 // sandSurfaceRendererSettings.xml and HeightColorMap.xml. The projector picture (fboProjWindow) is a render target whose texture
 // the viewer puts on the sand, as a projector would.
-import { ELEVATION_VERT, ELEVATION_FRAG, HEIGHTMAP_VERT, HEIGHTMAP_FRAG } from './shaders.js';
+import { ELEVATION_VERT, ELEVATION_FRAG, HEIGHTMAP_VERT, HEIGHTMAP_FRAG } from './shaders.js?v=c31b49fe';
 
 // --- ColorMap
 export class ColorMap {

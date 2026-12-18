@@ -7,8 +7,8 @@
 // and returns to the caller (pops PC). The IM 1 interrupt (RST $38) is handled the same way.
 //
 // Memory: $0000-$7FFF ROM (traps), $8000-$BFFF one of 8 RAM pages (port 6), $C000-$FFFF RAM page 0; LCD at $FC00 (128 x 64, 1 bpp).
-import { Z80 } from './z80.js';
-import { LARGE, SMALL, SMALL_W } from './font.js';
+import { Z80 } from './z80.js?v=c31b49fe';
+import { LARGE, SMALL, SMALL_W } from './font.js?v=c31b49fe';
 
 export const CPU_HZ = 6e6, INT_HZ = 200;                 // TI-86: 6 MHz Z80, ~200 Hz timer interrupt
 const ASM_EXEC = 0xD748, IY0 = 0xC3E5, LCD = 0xFC00;

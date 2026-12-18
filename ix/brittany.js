@@ -12,9 +12,9 @@
 // - stove: a close-up that frames the stove and the rucksack beside it (the chair no longer in the way); tap the rucksack: its lid
 //   opens, three prints rise out of it and a photo viewer opens (photos from content.json "brittany".photos, web/media/brittany/photos/).
 // - piano: a close-up of the keyboard from above and in front (on a portrait phone the two middle octaves), all 88 keys mapped
-//   (black and white, A0..C8, slide a finger for a glissando; on a computer keyboard, A S D F... from middle C), a synthesised piano voice, and a small player for the recordings in
+//   (black and white, A0..C8, slide a finger for a glissando; on a computer keyboard, A S D F... from the C above middle C), a synthesised piano voice, and a small player for the recordings in
 //   content.json "brittany".music (web/media/brittany/music/); nothing is shown while that list is empty.
-import { setupCRT } from './brittany/crt.js';
+import { setupCRT } from './brittany/crt.js?v=c31b49fe';
 export function setup(ctx) {
   const { THREE, scene, camera, node, worldPos, whenNodes, makeCanvas, paintMesh, beep, actx, tickers, instruments, registry, FOCUS_VIEW, CONTENT, STILL } = ctx;
   const B = CONTENT.brittany ?? {};
@@ -123,7 +123,7 @@ export function setup(ctx) {
       if (E.mode !== 'idle') return; E.mode = 'loading'; drawMsg('LOADING');
       const W86 = MEDIA + 'worms86/', LEVELS = ['BlackPony', 'Homer', 'Pirate', 'Plane', 'Worms2'];
       const bin = f => fetch(W86 + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); });
-      Promise.all([import('./brittany/ti86/ti86.js'), bin('Worms.86p'), ...LEVELS.map(l => bin(l + '.86s'))]).then(([mod, p, ...lv]) => {
+      Promise.all([import('./brittany/ti86/ti86.js?v=c31b49fe'), bin('Worms.86p'), ...LEVELS.map(l => bin(l + '.86s'))]).then(([mod, p, ...lv]) => {
         const m = new mod.TI86(); E.mod = mod; E.m = m; E.prog = mod.parse86(p)[0].data;
         for (const b of lv) { const v = mod.parse86(b)[0]; m.addVar(v.name, v.type, v.data); }
         m.boot(E.prog); m.run(0.6 * mod.CPU_HZ);   // up to the level list: the picture shown while nobody plays
@@ -474,7 +474,7 @@ export function setup(ctx) {
     let last = null;
     const play = (k, vel) => { if (!k) return; if (last !== null && last !== k.midi) pianoRelease(last); last = k.midi; pianoNote(k.midi, vel); showKey(k); };
     // the computer keyboard plays too, by key position (e.code, so QWERTY, AZERTY... alike), the usual music-software layout: the
-    // middle row from A is C4 to F5 (white keys), the row above it the black keys; Z and X move an octave down / up. Chords work.
+    // middle row from A is C5 to F6 (white keys; owner: an octave above middle C), the row above it the black keys; Z and X move an octave down / up. Chords work.
     const KEYS = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon', 'Quote'];
     const keyOf = midi => { for (let i = 0; i < 52; i++) { if (whiteMidi(i) === midi) return { midi, black: false, i }; if (whiteMidi(i) === midi - 1 && hasBlack(i)) return { midi, black: true, i }; } return null; };
     const held = new Map(); let octave = 0;   // e.code -> midi
@@ -485,9 +485,9 @@ export function setup(ctx) {
       hint: 'Play with the mouse, or on your keyboard: the middle row and the one above it.',
       key(e) {
         if (e.ctrlKey || e.metaKey || e.altKey) return false;
-        if (e.code === 'KeyZ' || e.code === 'KeyX') { if (!e.repeat) octave = Math.max(-3, Math.min(2, octave + (e.code === 'KeyZ' ? -1 : 1))); return true; }
+        if (e.code === 'KeyZ' || e.code === 'KeyX') { if (!e.repeat) octave = Math.max(-4, Math.min(1, octave + (e.code === 'KeyZ' ? -1 : 1))); return true; }
         const n = KEYS.indexOf(e.code); if (n < 0) return false; if (e.repeat || held.has(e.code)) return true;
-        const k = keyOf(60 + n + 12 * octave); if (!k) return true;
+        const k = keyOf(72 + n + 12 * octave); if (!k) return true;
         try { actx().resume?.(); } catch { /* no audio */ }
         held.set(e.code, k.midi); pianoNote(k.midi, .8); showKey(k); return true;
       },
